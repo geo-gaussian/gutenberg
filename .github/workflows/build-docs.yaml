@@ -1,0 +1,87 @@
+name: Build Documents
+
+on:
+  workflow_call:
+    inputs:
+      source:
+        description: Markdown file or directory to render, relative to the repository root.
+        required: false
+        type: string
+        default: '.'
+      output:
+        description: Directory for generated PDFs, relative to the repository root.
+        required: false
+        type: string
+        default: 'bin/docs'
+      theme:
+        description: Optional path to a custom Shiki theme JSON file, relative to the repository root.
+        required: false
+        type: string
+        default: ''
+      stylesheet:
+        description: Optional path to a custom CSS stylesheet, relative to the repository root.
+        required: false
+        type: string
+        default: ''
+      artifact-name:
+        description: Name of the uploaded PDF artifact.
+        required: false
+        type: string
+        default: 'documents'
+      gutenberg-ref:
+        description: Git ref of geo-gaussian/gutenberg to use.
+        required: false
+        type: string
+        default: 'v0.1.0'
+      node-version:
+        description: Node.js version used to run Gutenberg.
+        required: false
+        type: string
+        default: '26.5.0'
+    outputs:
+      artifact-name:
+        description: Name of the uploaded PDF artifact.
+        value: ${{ jobs.build.outputs.artifact-name }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    outputs:
+      artifact-name: ${{ inputs.artifact-name }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Checkout Gutenberg
+        uses: actions/checkout@v7
+        with:
+          repository: geo-gaussian/gutenberg
+          ref: ${{ inputs.gutenberg-ref }}
+          path: .gutenberg-module
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ inputs.node-version }}
+      - uses: pnpm/action-setup@v6
+        with:
+          version: '12.21.0'
+      - name: Install Gutenberg dependencies
+        working-directory: .gutenberg-module
+        run: pnpm install --frozen-lockfile
+      - name: Install browser
+        working-directory: .gutenberg-module
+        run: pnpm run browsers:install
+      - name: Build documents
+        env:
+          GUTENBERG_SOURCE: ${{ inputs.source }}
+          GUTENBERG_OUTPUT: ${{ inputs.output }}
+          GUTENBERG_THEME: ${{ inputs.theme }}
+          GUTENBERG_STYLESHEET: ${{ inputs.stylesheet }}
+        run: .gutenberg-module/node_modules/.bin/tsx .gutenberg-module/src/cli.mts --source "$GUTENBERG_SOURCE" --output "$GUTENBERG_OUTPUT" --theme "$GUTENBERG_THEME" --stylesheet "$GUTENBERG_STYLESHEET"
+      - name: Upload PDFs
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: ${{ inputs.output }}
+          if-no-files-found: error

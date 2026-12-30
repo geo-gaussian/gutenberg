@@ -1,0 +1,38 @@
+{
+	"name": "gutenberg",
+	"version": "0.1.0",
+	"private": true,
+	"type": "module",
+	"packageManager": "pnpm@12.21.0",
+	"engines": {
+		"node": ">=24.0.0",
+		"pnpm": "12.21.0"
+	},
+	"scripts": {
+		"lint": "pnpm run lint:format && pnpm run lint:types",
+		"lint:format": "prettier --check \"**/*.{json,md,mjs,mts,ts,yaml,yml}\"",
+		"lint:types": "tsc --noEmit",
+		"test": "node --import tsx --test tests/*.test.mts",
+		"format": "prettier --write \"**/*.{json,md,mjs,mts,ts,yaml,yml}\"",
+		"docs:build": "tsx src/cli.mts",
+		"docs:list": "tsx src/cli.mts --list",
+		"browsers:install": "puppeteer browsers install chrome"
+	},
+	"dependencies": {
+		"commander": "^15.1.0",
+		"katex": "^0.19.1",
+		"marked-katex-extension": "^5.1.13",
+		"md-to-pdf": "^5.2.5",
+		"mermaid": "^12.4.1",
+		"pseudocode": "^2.4.1",
+		"puppeteer": "^26.0.0",
+		"shiki": "^4.6.1",
+		"yaml": "2.9.1"
+	},
+	"devDependencies": {
+		"@types/node": "^26.6.11",
+		"prettier": "3.10.1",
+		"tsx": "^4.23.15",
+		"typescript": "6.0.3"
+	}
+}

@@ -10,3 +10,102 @@ printing press.
 This repository is a geo-gaussian capability module. Consumer entry points,
 versioning, configuration precedence, and release expectations follow the
 [module conventions](https://github.com/geo-gaussian/.github/blob/main/MODULES.md).
+
+## 🛠️ Requirements
+
+- Node.js 24 or later
+- pnpm 12.21.0
+- Chrome for Puppeteer, installed explicitly with `pnpm run browsers:install`
+
+Dependency install scripts are disabled in `.npmrc`, so the browser installation
+is a separate, explicit step.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run browsers:install
+```
+
+## 🚀 Local Usage
+
+Render every Markdown file under the repository root to `bin/docs`:
+
+```sh
+pnpm exec tsx src/cli.mts
+```
+
+The default conventions are:
+
+- **Source:** `.` (all Markdown files under the repository root)
+- **Output:** `bin/docs`
+- **Theme:** `themes/e-ink-espresso-soda.json`
+- **Stylesheet:** `styles/remarkable.css`
+
+Available options, all kebab-case:
+
+- `--source <path>` — Markdown file or directory relative to the repository root.
+- `--output <path>` — output directory relative to the repository root.
+- `--theme <path>` — custom Shiki theme JSON file relative to the repository root.
+- `--stylesheet <path>` — additional CSS stylesheet relative to the repository root.
+- `--config <path>` — configuration file relative to the repository root.
+- `--list` — list discovered Markdown files without rendering.
+
+For example:
+
+```sh
+pnpm exec tsx src/cli.mts --source docs --output bin/docs
+pnpm exec tsx src/cli.mts --list --source docs
+```
+
+## 🗂️ Repository Configuration
+
+A repository needs no configuration when the defaults fit. To declare overrides,
+add an optional `gutenberg.yaml` at the repository root:
+
+```yaml
+source: docs
+output: bin/docs
+theme: themes/custom.json
+stylesheet: styles/custom.css
+```
+
+Configuration precedence is module defaults, then `gutenberg.yaml`, then
+invocation inputs (CLI flags or workflow inputs). Paths in repository
+configuration and CLI flags are resolved relative to the repository root.
+Unknown configuration keys and missing explicit files fail with a clear error.
+
+Markdown discovery ignores `.git`, `.github`, `.specify`, `.gutenberg-module`,
+`bin`, `node_modules`, and similar tooling directories.
+
+## 🎛️ Workflow Entry Point
+
+Consumers call the reusable workflow from a job in their own workflow:
+
+```yaml
+jobs:
+  documents:
+    uses: geo-gaussian/gutenberg/.github/workflows/build-docs.yaml@v0.1.0
+    with:
+      source: docs
+      output: bin/docs
+```
+
+Supported inputs are `source`, `output`, `theme`, `stylesheet`, `artifact-name`,
+`gutenberg-ref`, and `node-version`. Generated PDFs are uploaded as a workflow
+artifact (`documents` by default) and are not committed to the consumer
+repository. Committing PDFs is an explicit opt-in: set `output` to a tracked
+directory and commit the generated files yourself; the workflow never commits.
+
+Pin an exact release tag in the `uses:` reference. The workflow checks out
+`geo-gaussian/gutenberg` using `gutenberg-ref`, which defaults to `v0.1.0`, so
+update that input when deliberately moving to a different module release.
+
+## ✅ Checks
+
+```sh
+pnpm run lint
+pnpm test
+```
+
+The test suite includes a smoke fixture that renders tables, KaTeX maths,
+Mermaid diagrams, pseudocode and highlighted code to a PDF, plus failure cases
+for invalid targets and missing assets.
