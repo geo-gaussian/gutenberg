@@ -94,7 +94,7 @@ Consumers call the reusable workflow from a job in their own workflow:
 ```yaml
 jobs:
   documents:
-    uses: geo-gaussian/gutenberg/.github/workflows/build-docs.yaml@v0.1.0
+    uses: geo-gaussian/gutenberg/.github/workflows/print.yaml@v0.1.0
     with:
       source: docs
       output: bin/docs

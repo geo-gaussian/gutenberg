@@ -1,4 +1,4 @@
-name: Build Documents
+name: Print
 
 on:
   workflow_call:
