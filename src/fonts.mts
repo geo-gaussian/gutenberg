@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
-import { MODULE_ROOT } from './config.mjs';
+import { MODULE_ROOT } from './assets.mjs';
 
 const FONT_FAMILY_DIRECTORIES = [
 	'literata',

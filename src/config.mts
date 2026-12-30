@@ -1,11 +1,8 @@
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { parse } from 'yaml';
+import { DEFAULT_STYLESHEET_PATH, DEFAULT_THEME_PATH, MODULE_ROOT } from './assets.mjs';
 
-export const MODULE_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-export const DEFAULT_THEME_PATH = path.join(MODULE_ROOT, 'themes/e-ink-espresso-soda.json');
-export const DEFAULT_STYLESHEET_PATH = path.join(MODULE_ROOT, 'styles/remarkable.css');
 export const DEFAULT_SOURCE = '.';
 export const DEFAULT_OUTPUT = 'bin/docs';
 export const DEFAULT_CONFIG_FILE = 'gutenberg.yaml';

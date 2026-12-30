@@ -4,10 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
+import { DEFAULT_STYLESHEET_PATH, DEFAULT_THEME_PATH } from '../src/assets.mjs';
 import {
 	DEFAULT_RENDERING_DEFAULTS_PATH,
-	DEFAULT_STYLESHEET_PATH,
-	DEFAULT_THEME_PATH,
 	loadConfig,
 	loadRenderingDefaults,
 	resolveDocumentOptions,

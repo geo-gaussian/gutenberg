@@ -9,15 +9,16 @@ import {
 	type SpecialLanguage,
 	type ThemeRegistrationAny,
 } from 'shiki';
-import { loadRenderingDefaults, MODULE_ROOT } from './config.mjs';
+import {
+	KATEX_CSS,
+	KATEX_JS,
+	MERMAID_JS,
+	PSEUDOCODE_CSS,
+	PSEUDOCODE_JS,
+	RENDER_DOCUMENT_JS,
+} from './assets.mjs';
+import { loadRenderingDefaults } from './config.mjs';
 import { buildFontCss } from './fonts.mjs';
-
-const KATEX_CSS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.css');
-const KATEX_JS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.js');
-const PSEUDOCODE_CSS = path.join(MODULE_ROOT, 'node_modules/pseudocode/build/pseudocode.min.css');
-const PSEUDOCODE_JS = path.join(MODULE_ROOT, 'node_modules/pseudocode/build/pseudocode.min.js');
-const MERMAID_JS = path.join(MODULE_ROOT, 'node_modules/mermaid/dist/mermaid.min.js');
-const RENDER_DOCUMENT_JS = path.join(MODULE_ROOT, 'scripts/render-document.js');
 
 export interface BuildDocumentsOptions {
 	rootDir: string;
