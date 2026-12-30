@@ -17,8 +17,9 @@ versioning, configuration precedence, and release expectations follow the
 - pnpm 12.21.0
 - Chrome for Puppeteer, installed explicitly with `pnpm run browsers:install`
 
-Dependency install scripts are disabled in `.npmrc`, so the browser installation
-is a separate, explicit step.
+Dependency install scripts are disabled in `.npmrc` and explicitly denied for
+known build-script packages in `pnpm-workspace.yaml`, so the browser
+installation is a separate, explicit step.
 
 ```sh
 pnpm install --frozen-lockfile
