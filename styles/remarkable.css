@@ -1,5 +1,5 @@
-/* 1. System font fallbacks are used by default so rendering needs no network.
-   Supply a custom stylesheet to use locally available or embedded fonts. */
+/* 1. Fonts are embedded locally from ./fonts by src/fonts.mts so rendering
+   needs no network. The family names below match the vendored fonts. */
 
 /* 2. A4 Page Setup (all dimensions in millimeters) */
 @page {

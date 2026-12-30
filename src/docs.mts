@@ -10,6 +10,7 @@ import {
 	type ThemeRegistrationAny,
 } from 'shiki';
 import { MODULE_ROOT } from './config.mjs';
+import { buildFontCss } from './fonts.mjs';
 
 const KATEX_CSS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.css');
 const KATEX_JS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.js');
@@ -183,6 +184,7 @@ export async function buildDocuments(options: BuildDocumentsOptions): Promise<st
 	const loadedTheme = loadTheme(options.themePath);
 	const highlighter = await createHighlighter({ themes: [loadedTheme.theme], langs: LANGUAGES });
 	const stylesheets = [KATEX_CSS, PSEUDOCODE_CSS, options.stylesheetPath];
+	const fontCss = buildFontCss();
 	const generated: string[] = [];
 
 	try {
@@ -196,6 +198,7 @@ export async function buildDocuments(options: BuildDocumentsOptions): Promise<st
 				{
 					dest: targetPdf,
 					stylesheet: stylesheets,
+					css: fontCss,
 					body_class: ['markdown-body'],
 					marked_extensions: [
 						markedKatex({ throwOnError: false }),

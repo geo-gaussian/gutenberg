@@ -39,7 +39,7 @@ The default conventions are:
 - **Source:** `.` (all Markdown files under the repository root)
 - **Output:** `bin/docs`
 - **Theme:** `themes/e-ink-espresso-soda.json`
-- **Stylesheet:** `styles/remarkable.css` (self-contained system font fallbacks; no network requests)
+- **Stylesheet:** `styles/remarkable.css` (self-contained with embedded fonts; no network requests)
 
 Available options, all kebab-case:
 
@@ -57,6 +57,14 @@ For example:
 pnpm exec tsx src/cli.mts --source docs --output bin/docs
 pnpm exec tsx src/cli.mts --list --source docs
 ```
+
+## 🔤 Typography
+
+The default stylesheet uses self-hosted, OFL-licensed fonts vendored in
+`fonts/`: Literata, Plus Jakarta Sans, Cascadia Code, Noto Color Emoji and
+Euler-Math. The module embeds them as data URLs at render time, so PDF output
+does not depend on system fonts or network access. See
+[`fonts/README.md`](./fonts/README.md) for sources and licence files.
 
 ## 🗂️ Repository Configuration
 

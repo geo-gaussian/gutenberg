@@ -12,6 +12,7 @@ import {
 	validateConfig,
 } from '../src/config.mjs';
 import { buildDocuments, findMarkdownFiles, listMarkdownFiles } from '../src/docs.mjs';
+import { buildFontCss } from '../src/fonts.mjs';
 
 const moduleRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const fixtureDir = path.join(moduleRoot, 'tests/fixtures/basic');
@@ -95,6 +96,24 @@ describe('markdown discovery', () => {
 	});
 });
 
+describe('embedded fonts', () => {
+	test('embeds the vendored font families as local data URLs', () => {
+		const css = buildFontCss();
+		for (const family of [
+			'Literata',
+			'Plus Jakarta Sans',
+			'Cascadia Code',
+			'Noto Color Emoji',
+			'Euler',
+		]) {
+			assert.match(css, new RegExp(`font-family: '${family}'`));
+		}
+		assert.match(css, /url\(data:font\/woff2;base64,/);
+		assert.match(css, /url\(data:font\/otf;base64,/);
+		assert.doesNotMatch(css, /https?:\/\//);
+	});
+});
+
 describe('PDF rendering', () => {
 	test('renders a smoke document with all supported features', async () => {
 		const outputDir = await mkdtemp(path.join(os.tmpdir(), 'gutenberg-pdf-'));
@@ -115,6 +134,16 @@ describe('PDF rendering', () => {
 			const pdf = await readFile(generated[0]);
 			assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
 			assert.ok(pdf.length > 10_000, `expected a non-trivial PDF, got ${pdf.length} bytes`);
+			const pdfText = pdf.toString('latin1');
+			for (const fontName of [
+				'Literata',
+				'PlusJakartaSans',
+				'CascadiaCode',
+				'NotoColorEmoji',
+				'Euler-Math',
+			]) {
+				assert.ok(pdfText.includes(fontName), `expected PDF to embed ${fontName}`);
+			}
 			assert.match(logs.join('\n'), /Exported: .*sample\.pdf/);
 		} finally {
 			await rm(outputDir, { recursive: true, force: true });
