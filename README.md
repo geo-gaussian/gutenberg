@@ -100,15 +100,15 @@ jobs:
       output: bin/docs
 ```
 
-Supported inputs are `source`, `output`, `theme`, `stylesheet`, `artefact-name`,
-`gutenberg-ref`, and `node-version`. Generated PDFs are uploaded as a workflow
-artefact (`documents` by default) and are not committed to the consumer
-repository. Committing PDFs is an explicit opt-in: set `output` to a tracked
-directory and commit the generated files yourself; the workflow never commits.
+Supported inputs are `source`, `output`, `theme`, `stylesheet`, and
+`artefact-name`. Generated PDFs are uploaded as a workflow artefact
+(`documents` by default) and are not committed to the consumer repository.
+Committing PDFs is an explicit opt-in: set `output` to a tracked directory and
+commit the generated files yourself; the workflow never commits.
 
-Pin an exact release tag in the `uses:` reference. The workflow checks out
-`geo-gaussian/gutenberg` using `gutenberg-ref`, which defaults to `v0.1.0`, so
-update that input when deliberately moving to a different module release.
+Pin an exact release tag in the `uses:` reference. The workflow checks out the
+same Gutenberg commit that defines it using `job.workflow_repository` and
+`job.workflow_sha`, so no separate module reference input is needed.
 The workflow runs Chrome with `--no-sandbox` because GitHub-hosted Ubuntu
 runners restrict unprivileged user namespaces; local CLI runs keep the Chrome
 sandbox enabled unless `--no-sandbox` or `no-sandbox: true` is configured.

@@ -28,16 +28,6 @@ on:
         required: false
         type: string
         default: 'documents'
-      gutenberg-ref:
-        description: Git ref of geo-gaussian/gutenberg to use.
-        required: false
-        type: string
-        default: 'v0.1.0'
-      node-version:
-        description: Node.js version used to run Gutenberg.
-        required: false
-        type: string
-        default: '26.5.0'
     outputs:
       artefact-name:
         description: Name of the uploaded PDF artefact.
@@ -57,12 +47,12 @@ jobs:
       - name: Checkout Gutenberg
         uses: actions/checkout@v7
         with:
-          repository: geo-gaussian/gutenberg
-          ref: ${{ inputs.gutenberg-ref }}
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
           path: .gutenberg-module
       - uses: actions/setup-node@v7
         with:
-          node-version: ${{ inputs.node-version }}
+          node-version: '26.5.0'
       - uses: pnpm/action-setup@v6
         with:
           version: '12.21.0'
