@@ -17,7 +17,8 @@ data URLs and injects them into each rendered document.
 
 All listed fonts are distributed under the SIL Open Font License 1.1. The
 font files are kept in their upstream form, with descriptive local filenames
-such as `literata-latin.woff2` or `noto-color-emoji-3.woff2`; the local CSS
+inside each family directory, such as `literata/latin.woff2`,
+`noto-color-emoji/subset-3.woff2` and `euler-math/medium.otf`; the local CSS
 files preserve the upstream family names, weights and Unicode subset ranges.
 Euler-Math is exposed to the stylesheet through the `Euler` family alias that
 the original stylesheet already used.
