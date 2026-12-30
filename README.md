@@ -11,7 +11,121 @@ This repository is a geo-gaussian capability module. Consumer entry points,
 versioning, configuration precedence, and release expectations follow the
 [module conventions](https://github.com/geo-gaussian/.github/blob/main/MODULES.md).
 
+## 🛠️ Requirements
+
+- Node.js 24 or later
+- pnpm 12.21.0
+- Chrome for Puppeteer, installed explicitly with `pnpm run browsers:install`
+
+Dependency install scripts are disabled in `.npmrc` and explicitly denied for
+known build-script packages in `pnpm-workspace.yaml`, so the browser
+installation is a separate, explicit step.
+
+```sh
+pnpm install --frozen-lockfile
+pnpm run browsers:install
+```
+
+## 🚀 Local Usage
+
+Render every Markdown file under the repository root to `bin/docs`:
+
+```sh
+pnpm exec tsx src/cli.mts
+```
+
+The default conventions are:
+
+- **Source:** `.` (all Markdown files under the repository root)
+- **Output:** `bin/docs`
+- **Theme:** `themes/e-ink-espresso-soda.json`
+- **Stylesheet:** `styles/remarkable.css` (a profile that imports `styles/remarkable/*.css`; self-contained with embedded fonts and no network requests)
+
+Available options, all kebab-case:
+
+- `--root <path>` — repository root to operate on; defaults to the current directory. All paths, configuration and output are resolved relative to it.
+- `--source <path>` — Markdown file or directory relative to the repository root; defaults to `.`.
+- `--output <path>` — output directory relative to the repository root.
+- `--theme <path>` — custom Shiki theme JSON file relative to the repository root.
+- `--stylesheet <path>` — stylesheet profile entry point relative to the repository root.
+- `--config <path>` — configuration file relative to the repository root.
+- `--no-sandbox` — disable the Chrome sandbox when rendering; required on GitHub-hosted Ubuntu runners.
+- `--list` — list discovered Markdown files without rendering.
+
+For example:
+
+```sh
+pnpm exec tsx src/cli.mts --source docs --output bin/docs
+pnpm exec tsx src/cli.mts --list --source docs
+pnpm exec tsx src/cli.mts --root ../some-repository --output bin/docs
+```
+
+## 🔤 Typography
+
+The default stylesheet uses self-hosted, OFL-licensed fonts vendored in
+`fonts/`: Literata, Plus Jakarta Sans, Cascadia Code, Noto Color Emoji and
+Euler-Math. The module embeds them as data URLs at render time, so PDF output
+does not depend on system fonts or network access. See
+[`fonts/README.md`](./fonts/README.md) for sources and licence files.
+
+## 🗂️ Repository Configuration
+
+A repository needs no configuration when the defaults fit. To declare overrides,
+add an optional `gutenberg.yaml` at the repository root:
+
+```yaml
+source: docs
+output: bin/docs
+theme: themes/custom.json
+stylesheet: styles/custom.css
+# no-sandbox: true
+```
+
+Configuration precedence is module defaults, then `gutenberg.yaml`, then
+invocation inputs (CLI flags or workflow inputs). Paths in repository
+configuration and CLI flags are resolved relative to the repository root.
+Unknown configuration keys and missing explicit files fail with a clear error.
+
+Markdown discovery ignores the directories listed under `ignored-directories`
+in [`config/rendering-defaults.yaml`](./config/rendering-defaults.yaml), and
+highlighting uses the `languages` list from the same file.
+
+## 🎛️ Workflow Entry Point
+
+Consumers call the reusable workflow from a job in their own workflow:
+
+```yaml
+jobs:
+  documents:
+    uses: geo-gaussian/gutenberg/.github/workflows/print.yaml@v0.1.0
+    with:
+      source: docs
+      output: bin/docs
+```
+
+Supported inputs are `source`, `output`, `theme`, `stylesheet`, and
+`artefact-name`. Generated PDFs are uploaded as a workflow artefact
+(`documents` by default) and are not committed to the consumer repository.
+Committing PDFs is an explicit opt-in: set `output` to a tracked directory and
+commit the generated files yourself; the workflow never commits.
+
+Pin an exact release tag in the `uses:` reference. The workflow checks out the
+same Gutenberg commit that defines it using `job.workflow_repository` and
+`job.workflow_sha`, so no separate module reference input is needed.
+The workflow runs Chrome with `--no-sandbox` because GitHub-hosted Ubuntu
+runners restrict unprivileged user namespaces; local CLI runs keep the Chrome
+sandbox enabled unless `--no-sandbox` or `no-sandbox: true` is configured.
+
 ## ✅ Checks
+
+```sh
+pnpm run lint
+pnpm test
+```
+
+The test suite includes a smoke fixture that renders tables, KaTeX maths,
+Mermaid diagrams, pseudocode and highlighted code to a PDF, plus failure cases
+for invalid targets and missing assets.
 
 Spelling and terminology are checked in CI through the shared
 [Panini](https://github.com/geo-gaussian/panini) reusable workflow.

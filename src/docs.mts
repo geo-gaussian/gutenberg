@@ -1,0 +1,153 @@
+import { existsSync, readFileSync } from 'node:fs';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import { mdToPdf } from 'md-to-pdf';
+import {
+	createHighlighter,
+	type BundledLanguage,
+	type SpecialLanguage,
+	type ThemeRegistrationAny,
+} from 'shiki';
+import {
+	KATEX_CSS,
+	KATEX_JS,
+	MERMAID_JS,
+	PSEUDOCODE_CSS,
+	PSEUDOCODE_JS,
+	RENDER_DOCUMENT_JS,
+} from './assets.mjs';
+import { loadRenderingDefaults } from './config.mjs';
+import { buildFontCss } from './fonts.mjs';
+import { createMarkdownExtensions } from './markdown-renderer.mjs';
+import { bundleStylesheet } from './styles.mjs';
+
+export interface BuildDocumentsOptions {
+	rootDir: string;
+	sourcePath: string;
+	outputDir: string;
+	themePath: string;
+	stylesheetPath: string;
+	noSandbox?: boolean;
+	log?: (message: string) => void;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+interface LoadedTheme {
+	name: string;
+	theme: ThemeRegistrationAny;
+}
+
+function loadTheme(themePath: string): LoadedTheme {
+	if (!existsSync(themePath)) {
+		throw new Error(`Theme file not found: ${themePath}`);
+	}
+	const rawTheme = readFileSync(themePath, 'utf8')
+		.replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, '')
+		.replace(/,\s*([}\]])/g, '$1');
+	let parsed: unknown;
+	try {
+		parsed = JSON.parse(rawTheme);
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		throw new Error(`Invalid theme JSON in ${themePath}: ${message}`);
+	}
+	if (!isRecord(parsed) || typeof parsed.name !== 'string') {
+		throw new Error(`Invalid theme in ${themePath}: expected an object with a string name.`);
+	}
+	return { name: parsed.name, theme: parsed as ThemeRegistrationAny };
+}
+
+export async function findMarkdownFiles(
+	targetPath: string,
+	ignoredDirectories: readonly string[] = loadRenderingDefaults().ignoredDirectories,
+): Promise<string[]> {
+	const stat = await fs.stat(targetPath);
+	if (stat.isFile()) {
+		if (!targetPath.toLowerCase().endsWith('.md')) {
+			throw new Error(`Target file is not a Markdown (.md) file: ${targetPath}`);
+		}
+		return [targetPath];
+	}
+	const entries = await fs.readdir(targetPath, { withFileTypes: true });
+	const files: string[] = [];
+	for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
+		if (ignoredDirectories.includes(entry.name)) continue;
+		const fullPath = path.join(targetPath, entry.name);
+		if (entry.isDirectory()) {
+			files.push(...(await findMarkdownFiles(fullPath, ignoredDirectories)));
+		} else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
+			files.push(fullPath);
+		}
+	}
+	return files;
+}
+
+function relativeDocumentPath(rootDir: string, filePath: string): string {
+	const relative = path.relative(rootDir, filePath);
+	if (relative.startsWith('..') || path.isAbsolute(relative)) {
+		throw new Error(`Source file is outside the repository root: ${filePath}`);
+	}
+	return relative;
+}
+
+export async function listMarkdownFiles(rootDir: string, sourcePath: string): Promise<string[]> {
+	const files = await findMarkdownFiles(sourcePath);
+	return files.map((file) => relativeDocumentPath(path.resolve(rootDir), file)).sort();
+}
+
+export async function buildDocuments(options: BuildDocumentsOptions): Promise<string[]> {
+	const defaults = loadRenderingDefaults();
+	const files = await findMarkdownFiles(options.sourcePath, defaults.ignoredDirectories);
+	const loadedTheme = loadTheme(options.themePath);
+	const highlighter = await createHighlighter({
+		themes: [loadedTheme.theme],
+		langs: defaults.languages as (BundledLanguage | SpecialLanguage)[],
+	});
+	const stylesheets = [KATEX_CSS, PSEUDOCODE_CSS];
+	const fontCss = buildFontCss();
+	const stylesheetCss = bundleStylesheet(options.stylesheetPath);
+	const combinedCss = `${fontCss}\n${stylesheetCss}`;
+	const generated: string[] = [];
+
+	try {
+		for (const file of files) {
+			const relativePath = relativeDocumentPath(path.resolve(options.rootDir), file);
+			const targetPdf = path.join(options.outputDir, relativePath).replace(/\.md$/i, '.pdf');
+			await fs.mkdir(path.dirname(targetPdf), { recursive: true });
+
+			const pdf = await mdToPdf(
+				{ path: file },
+				{
+					dest: targetPdf,
+					stylesheet: stylesheets,
+					css: combinedCss,
+					body_class: ['markdown-body'],
+					marked_extensions: createMarkdownExtensions(highlighter, loadedTheme.name),
+					script: [
+						{ path: KATEX_JS },
+						{ path: PSEUDOCODE_JS },
+						{ path: MERMAID_JS },
+						{ path: RENDER_DOCUMENT_JS },
+					],
+					pdf_options: {
+						preferCSSPageSize: true,
+						printBackground: true,
+					},
+					...(options.noSandbox ? { launch_options: { args: ['--no-sandbox'] } } : {}),
+				},
+			);
+
+			if (pdf) {
+				generated.push(targetPdf);
+				options.log?.(`Exported: ${path.relative(options.rootDir, targetPdf)}`);
+			}
+		}
+	} finally {
+		await highlighter.dispose();
+	}
+
+	return generated;
+}

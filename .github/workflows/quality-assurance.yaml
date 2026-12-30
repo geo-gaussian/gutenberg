@@ -3,11 +3,29 @@ name: Quality Assurance
 on:
   push:
     branches: [main]
+    tags: ['v*']
   pull_request:
     branches: [main]
     types: [opened, synchronize, reopened]
   workflow_dispatch:
+  workflow_call:
 
 jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '26.5.0'
+      - uses: pnpm/action-setup@v6
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm run browsers:install
+      - run: pnpm run lint
+      - run: pnpm test
+        timeout-minutes: 5
+        env:
+          GUTENBERG_NO_SANDBOX: '1'
   spelling:
     uses: geo-gaussian/panini/.github/workflows/check-spelling.yaml@v0.1.1
