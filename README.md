@@ -84,8 +84,9 @@ invocation inputs (CLI flags or workflow inputs). Paths in repository
 configuration and CLI flags are resolved relative to the repository root.
 Unknown configuration keys and missing explicit files fail with a clear error.
 
-Markdown discovery ignores `.git`, `.github`, `.specify`, `.gutenberg-module`,
-`bin`, `node_modules`, and similar tooling directories.
+Markdown discovery ignores the directories listed under `ignored-directories`
+in [`config/rendering-defaults.yaml`](./config/rendering-defaults.yaml), and
+highlighting uses the `languages` list from the same file.
 
 ## 🎛️ Workflow Entry Point
 

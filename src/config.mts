@@ -9,6 +9,15 @@ export const DEFAULT_STYLESHEET_PATH = path.join(MODULE_ROOT, 'styles/remarkable
 export const DEFAULT_SOURCE = '.';
 export const DEFAULT_OUTPUT = 'bin/docs';
 export const DEFAULT_CONFIG_FILE = 'gutenberg.yaml';
+export const DEFAULT_RENDERING_DEFAULTS_PATH = path.join(
+	MODULE_ROOT,
+	'config/rendering-defaults.yaml',
+);
+
+export interface RenderingDefaults {
+	ignoredDirectories: string[];
+	languages: string[];
+}
 
 export interface GutenbergConfig {
 	source?: string;
@@ -40,6 +49,33 @@ const STRING_CONFIG_KEYS = ['source', 'output', 'theme', 'stylesheet'] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function expectRecord(value: unknown, source: string): Record<string, unknown> {
+	if (!isRecord(value)) {
+		throw new Error(`Invalid rendering defaults in ${source}: expected a mapping.`);
+	}
+	return value;
+}
+
+function expectKeys(
+	record: Record<string, unknown>,
+	allowed: readonly string[],
+	source: string,
+): void {
+	const keys = Object.keys(record);
+	const unknownKeys = keys.filter((key) => !allowed.includes(key));
+	if (unknownKeys.length > 0) {
+		throw new Error(
+			`Invalid rendering defaults in ${source}: unknown key(s): ${unknownKeys.join(', ')}.`,
+		);
+	}
+	const missingKeys = allowed.filter((key) => !keys.includes(key));
+	if (missingKeys.length > 0) {
+		throw new Error(
+			`Invalid rendering defaults in ${source}: missing key(s): ${missingKeys.join(', ')}.`,
+		);
+	}
 }
 
 function expectOptionalString(
@@ -79,6 +115,54 @@ export function validateConfig(raw: unknown, source = DEFAULT_CONFIG_FILE): Gute
 		config.noSandbox = noSandbox;
 	}
 	return config;
+}
+
+function expectStringArray(value: unknown, pathName: string): string[] {
+	if (!Array.isArray(value) || value.length === 0) {
+		throw new Error(`Invalid rendering defaults in ${pathName}: expected a non-empty list.`);
+	}
+	const result = value.map((item, index) => {
+		if (typeof item !== 'string' || item.trim() === '') {
+			throw new Error(
+				`Invalid rendering defaults in ${pathName}: item ${index} must be a non-empty string.`,
+			);
+		}
+		return item;
+	});
+	if (new Set(result).size !== result.length) {
+		throw new Error(
+			`Invalid rendering defaults in ${pathName}: duplicate entries are not allowed.`,
+		);
+	}
+	return result;
+}
+
+export function validateRenderingDefaults(
+	raw: unknown,
+	source = DEFAULT_RENDERING_DEFAULTS_PATH,
+): RenderingDefaults {
+	const record = expectRecord(raw, source);
+	expectKeys(record, ['ignored-directories', 'languages'], source);
+	return {
+		ignoredDirectories: expectStringArray(
+			record['ignored-directories'],
+			`${source} ignored-directories`,
+		),
+		languages: expectStringArray(record.languages, `${source} languages`),
+	};
+}
+
+export function loadRenderingDefaults(
+	filePath = DEFAULT_RENDERING_DEFAULTS_PATH,
+): RenderingDefaults {
+	let parsed: unknown;
+	try {
+		parsed = parse(readFileSync(filePath, 'utf8'), { uniqueKeys: true });
+	} catch (error) {
+		const message = error instanceof Error ? error.message : String(error);
+		throw new Error(`Invalid rendering defaults YAML in ${filePath}: ${message}`);
+	}
+	return validateRenderingDefaults(parsed, filePath);
 }
 
 export function loadConfig(rootDir: string, explicitConfigPath?: string): GutenbergConfig {

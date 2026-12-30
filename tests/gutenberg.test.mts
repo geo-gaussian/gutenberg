@@ -1,15 +1,18 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+	DEFAULT_RENDERING_DEFAULTS_PATH,
 	DEFAULT_STYLESHEET_PATH,
 	DEFAULT_THEME_PATH,
 	loadConfig,
+	loadRenderingDefaults,
 	resolveDocumentOptions,
 	validateConfig,
+	validateRenderingDefaults,
 } from '../src/config.mjs';
 import { buildDocuments, findMarkdownFiles, listMarkdownFiles } from '../src/docs.mjs';
 import { buildFontCss } from '../src/fonts.mjs';
@@ -55,6 +58,38 @@ describe('configuration', () => {
 		assert.equal(overridden.stylesheetPath, path.resolve('/repo/styles/custom.css'));
 	});
 
+	test('loads rendering defaults from config/rendering-defaults.yaml', () => {
+		assert.equal(
+			DEFAULT_RENDERING_DEFAULTS_PATH,
+			path.join(moduleRoot, 'config/rendering-defaults.yaml'),
+		);
+		const defaults = loadRenderingDefaults();
+		assert.ok(defaults.ignoredDirectories.includes('node_modules'));
+		assert.ok(defaults.ignoredDirectories.includes('.gutenberg-module'));
+		assert.ok(defaults.languages.includes('typescript'));
+		assert.ok(defaults.languages.includes('mermaid'));
+	});
+
+	test('validates rendering defaults', () => {
+		assert.throws(
+			() =>
+				validateRenderingDefaults(
+					{ 'ignored-directories': ['a'], languages: ['b'], extra: true },
+					'test',
+				),
+			/unknown key/,
+		);
+		assert.throws(
+			() => validateRenderingDefaults({ 'ignored-directories': [], languages: ['b'] }, 'test'),
+			/non-empty list/,
+		);
+		assert.throws(
+			() =>
+				validateRenderingDefaults({ 'ignored-directories': ['a'], languages: ['b', 'b'] }, 'test'),
+			/duplicate entries/,
+		);
+	});
+
 	test('loads optional config and rejects invalid values and missing explicit files', async () => {
 		const tempDir = await mkdtemp(path.join(os.tmpdir(), 'gutenberg-config-'));
 		try {
@@ -93,6 +128,20 @@ describe('markdown discovery', () => {
 			() => findMarkdownFiles(path.join(fixtureDir, 'not-markdown.txt')),
 			/Target file is not a Markdown/,
 		);
+	});
+
+	test('ignores directories listed in rendering defaults', async () => {
+		const tempDir = await mkdtemp(path.join(os.tmpdir(), 'gutenberg-discovery-'));
+		try {
+			await writeFile(path.join(tempDir, 'keep.md'), '# Keep\n');
+			await mkdir(path.join(tempDir, 'node_modules'));
+			await writeFile(path.join(tempDir, 'node_modules', 'skip.md'), '# Skip\n');
+			await mkdir(path.join(tempDir, 'bin'));
+			await writeFile(path.join(tempDir, 'bin', 'skip.md'), '# Skip\n');
+			assert.deepEqual(await listMarkdownFiles(tempDir, tempDir), ['keep.md']);
+		} finally {
+			await rm(tempDir, { recursive: true, force: true });
+		}
 	});
 });
 

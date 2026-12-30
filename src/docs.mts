@@ -9,7 +9,7 @@ import {
 	type SpecialLanguage,
 	type ThemeRegistrationAny,
 } from 'shiki';
-import { MODULE_ROOT } from './config.mjs';
+import { loadRenderingDefaults, MODULE_ROOT } from './config.mjs';
 import { buildFontCss } from './fonts.mjs';
 
 const KATEX_CSS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.css');
@@ -17,90 +17,6 @@ const KATEX_JS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.js');
 const PSEUDOCODE_CSS = path.join(MODULE_ROOT, 'node_modules/pseudocode/build/pseudocode.min.css');
 const PSEUDOCODE_JS = path.join(MODULE_ROOT, 'node_modules/pseudocode/build/pseudocode.min.js');
 const MERMAID_JS = path.join(MODULE_ROOT, 'node_modules/mermaid/dist/mermaid.min.js');
-
-const IGNORE_DIRS = new Set([
-	'.git',
-	'.vscode',
-	'.github',
-	'.scripts',
-	'.opencode',
-	'.specify',
-	'.gutenberg-module',
-	'bin',
-	'node_modules',
-]);
-
-const LANGUAGES: (BundledLanguage | SpecialLanguage)[] = [
-	'ansi',
-	'asciidoc',
-	'asm',
-	'awk',
-	'batch',
-	'bibtex',
-	'c',
-	'console',
-	'cpp',
-	'csharp',
-	'css',
-	'csv',
-	'diff',
-	'dockerfile',
-	'dotenv',
-	'erb',
-	'go',
-	'graphql',
-	'hcl',
-	'html',
-	'http',
-	'ini',
-	'json',
-	'json5',
-	'jsonc',
-	'jsonl',
-	'jsx',
-	'latex',
-	'less',
-	'liquid',
-	'log',
-	'makefile',
-	'markdown',
-	'mermaid',
-	'pascal',
-	'perl',
-	'php',
-	'plain',
-	'plsql',
-	'powershell',
-	'protobuf',
-	'python',
-	'r',
-	'razor',
-	'rbs',
-	'regex',
-	'riscv',
-	'ruby',
-	'rust',
-	'sass',
-	'scss',
-	'sh',
-	'sql',
-	'ssh-config',
-	'swift',
-	'systemd',
-	'terraform',
-	'tex',
-	'text',
-	'toml',
-	'tsv',
-	'tsx',
-	'typescript',
-	'vb',
-	'wiki',
-	'xml',
-	'xsl',
-	'yaml',
-	'zig',
-];
 
 export interface BuildDocumentsOptions {
 	rootDir: string;
@@ -141,7 +57,10 @@ function loadTheme(themePath: string): LoadedTheme {
 	return { name: parsed.name, theme: parsed as ThemeRegistrationAny };
 }
 
-export async function findMarkdownFiles(targetPath: string): Promise<string[]> {
+export async function findMarkdownFiles(
+	targetPath: string,
+	ignoredDirectories: readonly string[] = loadRenderingDefaults().ignoredDirectories,
+): Promise<string[]> {
 	const stat = await fs.stat(targetPath);
 	if (stat.isFile()) {
 		if (!targetPath.toLowerCase().endsWith('.md')) {
@@ -152,10 +71,10 @@ export async function findMarkdownFiles(targetPath: string): Promise<string[]> {
 	const entries = await fs.readdir(targetPath, { withFileTypes: true });
 	const files: string[] = [];
 	for (const entry of entries.sort((left, right) => left.name.localeCompare(right.name))) {
-		if (IGNORE_DIRS.has(entry.name)) continue;
+		if (ignoredDirectories.includes(entry.name)) continue;
 		const fullPath = path.join(targetPath, entry.name);
 		if (entry.isDirectory()) {
-			files.push(...(await findMarkdownFiles(fullPath)));
+			files.push(...(await findMarkdownFiles(fullPath, ignoredDirectories)));
 		} else if (entry.isFile() && entry.name.toLowerCase().endsWith('.md')) {
 			files.push(fullPath);
 		}
@@ -177,12 +96,16 @@ export async function listMarkdownFiles(rootDir: string, sourcePath: string): Pr
 }
 
 export async function buildDocuments(options: BuildDocumentsOptions): Promise<string[]> {
-	const files = await findMarkdownFiles(options.sourcePath);
+	const defaults = loadRenderingDefaults();
+	const files = await findMarkdownFiles(options.sourcePath, defaults.ignoredDirectories);
 	if (!existsSync(options.stylesheetPath)) {
 		throw new Error(`Stylesheet file not found: ${options.stylesheetPath}`);
 	}
 	const loadedTheme = loadTheme(options.themePath);
-	const highlighter = await createHighlighter({ themes: [loadedTheme.theme], langs: LANGUAGES });
+	const highlighter = await createHighlighter({
+		themes: [loadedTheme.theme],
+		langs: defaults.languages as (BundledLanguage | SpecialLanguage)[],
+	});
 	const stylesheets = [KATEX_CSS, PSEUDOCODE_CSS, options.stylesheetPath];
 	const fontCss = buildFontCss();
 	const generated: string[] = [];

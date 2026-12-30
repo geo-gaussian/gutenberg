@@ -2,10 +2,12 @@ version: '0.2'
 
 words:
   - cascadia
+  - dotenv
   - esbuild
   - gensfleisch
   - katex
   - noto
+  - sass
   - shiki
   - vendored
 
