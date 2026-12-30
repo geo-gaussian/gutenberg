@@ -7,7 +7,7 @@ Rendering smoke test with tables, maths, diagrams, pseudocode and code highlight
 | Tables         | yes     |
 | Emoji headings | yes     |
 
-Inline maths: $E = mc^2$.
+Inline maths: $E = mc^2$. Bare Greek text: Καλημέρα κόσμε.
 
 $$
 \int_0^1 x^2 \, dx = \frac{1}{3}
