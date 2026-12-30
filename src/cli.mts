@@ -1,8 +1,11 @@
 import { Command } from 'commander';
+import { existsSync, statSync } from 'node:fs';
+import path from 'node:path';
 import { loadConfig, resolveDocumentOptions } from './config.mjs';
 import { buildDocuments, listMarkdownFiles } from './docs.mjs';
 
 interface CliOptions {
+	root?: string;
 	source?: string;
 	output?: string;
 	theme?: string;
@@ -17,7 +20,11 @@ const program = new Command();
 program
 	.name('gutenberg')
 	.description('Render Markdown documents as printable PDFs.')
-	.option('--source <path>', 'Markdown file or directory relative to the repository root.')
+	.option('--root <path>', 'Repository root to operate on (default: current directory).')
+	.option(
+		'--source <path>',
+		'Markdown file or directory relative to the repository root (default: .).',
+	)
 	.option('--output <path>', 'Directory for generated PDFs relative to the repository root.')
 	.option('--theme <path>', 'Shiki theme JSON file relative to the repository root.')
 	.option('--stylesheet <path>', 'Stylesheet profile entry point relative to the repository root.')
@@ -28,7 +35,10 @@ program
 async function main(): Promise<void> {
 	program.parse();
 	const options = program.opts<CliOptions>();
-	const rootDir = process.cwd();
+	const rootDir = path.resolve(options.root ?? process.cwd());
+	if (!existsSync(rootDir) || !statSync(rootDir).isDirectory()) {
+		throw new Error(`Repository root is not a directory: ${rootDir}`);
+	}
 	const config = loadConfig(rootDir, options.config);
 	const resolved = resolveDocumentOptions(rootDir, config, {
 		source: options.source,

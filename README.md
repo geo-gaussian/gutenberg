@@ -43,7 +43,8 @@ The default conventions are:
 
 Available options, all kebab-case:
 
-- `--source <path>` — Markdown file or directory relative to the repository root.
+- `--root <path>` — repository root to operate on; defaults to the current directory. All paths, configuration and output are resolved relative to it.
+- `--source <path>` — Markdown file or directory relative to the repository root; defaults to `.`.
 - `--output <path>` — output directory relative to the repository root.
 - `--theme <path>` — custom Shiki theme JSON file relative to the repository root.
 - `--stylesheet <path>` — stylesheet profile entry point relative to the repository root.
@@ -56,6 +57,7 @@ For example:
 ```sh
 pnpm exec tsx src/cli.mts --source docs --output bin/docs
 pnpm exec tsx src/cli.mts --list --source docs
+pnpm exec tsx src/cli.mts --root ../some-repository --output bin/docs
 ```
 
 ## 🔤 Typography
