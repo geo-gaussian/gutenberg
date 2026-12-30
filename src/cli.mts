@@ -9,6 +9,7 @@ interface CliOptions {
 	stylesheet?: string;
 	config?: string;
 	list?: boolean;
+	sandbox?: boolean;
 }
 
 const program = new Command();
@@ -21,6 +22,7 @@ program
 	.option('--theme <path>', 'Shiki theme JSON file relative to the repository root.')
 	.option('--stylesheet <path>', 'Additional CSS stylesheet relative to the repository root.')
 	.option('--config <path>', 'Configuration file relative to the repository root.')
+	.option('--no-sandbox', 'Disable the Chrome sandbox when rendering.')
 	.option('--list', 'List Markdown files without rendering them.');
 
 async function main(): Promise<void> {
@@ -28,7 +30,13 @@ async function main(): Promise<void> {
 	const options = program.opts<CliOptions>();
 	const rootDir = process.cwd();
 	const config = loadConfig(rootDir, options.config);
-	const resolved = resolveDocumentOptions(rootDir, config, options);
+	const resolved = resolveDocumentOptions(rootDir, config, {
+		source: options.source,
+		output: options.output,
+		theme: options.theme,
+		stylesheet: options.stylesheet,
+		noSandbox: options.sandbox === false,
+	});
 
 	if (options.list) {
 		const files = await listMarkdownFiles(resolved.rootDir, resolved.sourcePath);

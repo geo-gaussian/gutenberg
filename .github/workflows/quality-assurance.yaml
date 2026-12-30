@@ -25,3 +25,5 @@ jobs:
       - run: pnpm run lint
       - run: pnpm test
         timeout-minutes: 5
+        env:
+          GUTENBERG_NO_SANDBOX: '1'

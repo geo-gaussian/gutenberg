@@ -25,6 +25,7 @@ describe('configuration', () => {
 			outputDir: path.resolve('/repo/bin/docs'),
 			themePath: DEFAULT_THEME_PATH,
 			stylesheetPath: DEFAULT_STYLESHEET_PATH,
+			noSandbox: false,
 		});
 	});
 
@@ -63,6 +64,15 @@ describe('configuration', () => {
 				/"source" must be a non-empty string/,
 			);
 			assert.throws(() => validateConfig({ unknown: true }, 'test'), /unknown key/);
+			assert.throws(
+				() => validateConfig({ 'no-sandbox': 'yes' }, 'test'),
+				/"no-sandbox" must be a boolean/,
+			);
+			assert.equal(resolveDocumentOptions('/repo', { noSandbox: true }, {}).noSandbox, true);
+			assert.equal(
+				resolveDocumentOptions('/repo', { noSandbox: true }, { noSandbox: false }).noSandbox,
+				false,
+			);
 			assert.throws(() => loadConfig(tempDir, 'missing.yaml'), /Configuration file not found/);
 		} finally {
 			await rm(tempDir, { recursive: true, force: true });
@@ -96,6 +106,7 @@ describe('PDF rendering', () => {
 				outputDir,
 				themePath: DEFAULT_THEME_PATH,
 				stylesheetPath: DEFAULT_STYLESHEET_PATH,
+				noSandbox: process.env.GUTENBERG_NO_SANDBOX === '1',
 				log: (message) => logs.push(message),
 			});
 

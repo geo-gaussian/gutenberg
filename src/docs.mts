@@ -107,6 +107,7 @@ export interface BuildDocumentsOptions {
 	outputDir: string;
 	themePath: string;
 	stylesheetPath: string;
+	noSandbox?: boolean;
 	log?: (message: string) => void;
 }
 
@@ -289,6 +290,7 @@ export async function buildDocuments(options: BuildDocumentsOptions): Promise<st
 						preferCSSPageSize: true,
 						printBackground: true,
 					},
+					...(options.noSandbox ? { launch_options: { args: ['--no-sandbox'] } } : {}),
 				},
 			);
 

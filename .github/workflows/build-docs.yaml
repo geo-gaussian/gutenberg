@@ -78,7 +78,7 @@ jobs:
           GUTENBERG_OUTPUT: ${{ inputs.output }}
           GUTENBERG_THEME: ${{ inputs.theme }}
           GUTENBERG_STYLESHEET: ${{ inputs.stylesheet }}
-        run: .gutenberg-module/node_modules/.bin/tsx .gutenberg-module/src/cli.mts --source "$GUTENBERG_SOURCE" --output "$GUTENBERG_OUTPUT" --theme "$GUTENBERG_THEME" --stylesheet "$GUTENBERG_STYLESHEET"
+        run: .gutenberg-module/node_modules/.bin/tsx .gutenberg-module/src/cli.mts --source "$GUTENBERG_SOURCE" --output "$GUTENBERG_OUTPUT" --theme "$GUTENBERG_THEME" --stylesheet "$GUTENBERG_STYLESHEET" --no-sandbox
       - name: Upload PDFs
         uses: actions/upload-artifact@v7
         with:

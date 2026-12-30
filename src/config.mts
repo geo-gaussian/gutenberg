@@ -15,6 +15,7 @@ export interface GutenbergConfig {
 	output?: string;
 	theme?: string;
 	stylesheet?: string;
+	noSandbox?: boolean;
 }
 
 export interface DocumentOverrides {
@@ -22,6 +23,7 @@ export interface DocumentOverrides {
 	output?: string;
 	theme?: string;
 	stylesheet?: string;
+	noSandbox?: boolean;
 }
 
 export interface ResolvedDocumentOptions {
@@ -30,9 +32,11 @@ export interface ResolvedDocumentOptions {
 	outputDir: string;
 	themePath: string;
 	stylesheetPath: string;
+	noSandbox: boolean;
 }
 
-const CONFIG_KEYS = ['source', 'output', 'theme', 'stylesheet'] as const;
+const CONFIG_KEYS = ['source', 'output', 'theme', 'stylesheet', 'no-sandbox'] as const;
+const STRING_CONFIG_KEYS = ['source', 'output', 'theme', 'stylesheet'] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
 	return typeof value === 'object' && value !== null && !Array.isArray(value);
@@ -64,8 +68,15 @@ export function validateConfig(raw: unknown, source = DEFAULT_CONFIG_FILE): Gute
 		);
 	}
 	const config: GutenbergConfig = {};
-	for (const key of CONFIG_KEYS) {
+	for (const key of STRING_CONFIG_KEYS) {
 		if (key in raw) config[key] = expectOptionalString(raw, key, source);
+	}
+	if ('no-sandbox' in raw) {
+		const noSandbox = raw['no-sandbox'];
+		if (typeof noSandbox !== 'boolean') {
+			throw new Error(`Invalid configuration in ${source}: "no-sandbox" must be a boolean.`);
+		}
+		config.noSandbox = noSandbox;
 	}
 	return config;
 }
@@ -118,5 +129,6 @@ export function resolveDocumentOptions(
 		stylesheetPath: stylesheet
 			? resolveFromRoot(resolvedRoot, stylesheet)
 			: DEFAULT_STYLESHEET_PATH,
+		noSandbox: overrides.noSandbox ?? config.noSandbox ?? false,
 	};
 }

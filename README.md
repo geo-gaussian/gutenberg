@@ -48,6 +48,7 @@ Available options, all kebab-case:
 - `--theme <path>` — custom Shiki theme JSON file relative to the repository root.
 - `--stylesheet <path>` — additional CSS stylesheet relative to the repository root.
 - `--config <path>` — configuration file relative to the repository root.
+- `--no-sandbox` — disable the Chrome sandbox when rendering; required on GitHub-hosted Ubuntu runners.
 - `--list` — list discovered Markdown files without rendering.
 
 For example:
@@ -67,6 +68,7 @@ source: docs
 output: bin/docs
 theme: themes/custom.json
 stylesheet: styles/custom.css
+# no-sandbox: true
 ```
 
 Configuration precedence is module defaults, then `gutenberg.yaml`, then
@@ -99,6 +101,9 @@ directory and commit the generated files yourself; the workflow never commits.
 Pin an exact release tag in the `uses:` reference. The workflow checks out
 `geo-gaussian/gutenberg` using `gutenberg-ref`, which defaults to `v0.1.0`, so
 update that input when deliberately moving to a different module release.
+The workflow runs Chrome with `--no-sandbox` because GitHub-hosted Ubuntu
+runners restrict unprivileged user namespaces; local CLI runs keep the Chrome
+sandbox enabled unless `--no-sandbox` or `no-sandbox: true` is configured.
 
 ## ✅ Checks
 
