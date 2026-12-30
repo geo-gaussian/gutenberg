@@ -1,0 +1,13 @@
+name: Quality Assurance
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+jobs:
+  spelling:
+    uses: geo-gaussian/panini/.github/workflows/check-spelling.yaml@v0.1.1

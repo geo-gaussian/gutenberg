@@ -10,3 +10,9 @@ printing press.
 This repository is a geo-gaussian capability module. Consumer entry points,
 versioning, configuration precedence, and release expectations follow the
 [module conventions](https://github.com/geo-gaussian/.github/blob/main/MODULES.md).
+
+## ✅ Checks
+
+Spelling and terminology are checked in CI through the shared
+[Panini](https://github.com/geo-gaussian/panini) reusable workflow.
+Project-specific words and exceptions live in `cspell.config.yaml`.
