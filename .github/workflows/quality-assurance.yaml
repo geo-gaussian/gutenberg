@@ -1,4 +1,4 @@
-name: Check Spelling
+name: Quality Assurance
 
 on:
   push:
