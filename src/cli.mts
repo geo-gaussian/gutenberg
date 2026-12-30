@@ -20,7 +20,7 @@ program
 	.option('--source <path>', 'Markdown file or directory relative to the repository root.')
 	.option('--output <path>', 'Directory for generated PDFs relative to the repository root.')
 	.option('--theme <path>', 'Shiki theme JSON file relative to the repository root.')
-	.option('--stylesheet <path>', 'Additional CSS stylesheet relative to the repository root.')
+	.option('--stylesheet <path>', 'Stylesheet profile entry point relative to the repository root.')
 	.option('--config <path>', 'Configuration file relative to the repository root.')
 	.option('--no-sandbox', 'Disable the Chrome sandbox when rendering.')
 	.option('--list', 'List Markdown files without rendering them.');

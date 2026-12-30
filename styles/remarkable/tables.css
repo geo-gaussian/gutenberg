@@ -1,0 +1,38 @@
+/* Tables and Mermaid diagrams */
+.markdown-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 14pt;
+}
+
+.markdown-body th,
+.markdown-body td {
+  border: 0.5pt solid #888;
+  padding: 5pt 8pt;
+  text-align: left;
+}
+
+.markdown-body th {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background-color: #eaeaea;
+  font-weight: 600;
+}
+
+.markdown-body thead, .markdown-body tfoot {
+  page-break-inside: avoid;
+  page-break-after: avoid;
+  page-break-before: avoid;
+  break-after: avoid;
+  break-inside: avoid;
+}
+
+.markdown-body tr {
+  page-break-inside: avoid;
+  break-inside: avoid;
+}
+
+.mermaid {
+  text-align: center;
+  margin: 1.2em 0;
+}

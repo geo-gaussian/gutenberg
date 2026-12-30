@@ -19,6 +19,7 @@ import {
 import { loadRenderingDefaults } from './config.mjs';
 import { buildFontCss } from './fonts.mjs';
 import { createMarkdownExtensions } from './markdown-renderer.mjs';
+import { bundleStylesheet } from './styles.mjs';
 
 export interface BuildDocumentsOptions {
 	rootDir: string;
@@ -100,16 +101,15 @@ export async function listMarkdownFiles(rootDir: string, sourcePath: string): Pr
 export async function buildDocuments(options: BuildDocumentsOptions): Promise<string[]> {
 	const defaults = loadRenderingDefaults();
 	const files = await findMarkdownFiles(options.sourcePath, defaults.ignoredDirectories);
-	if (!existsSync(options.stylesheetPath)) {
-		throw new Error(`Stylesheet file not found: ${options.stylesheetPath}`);
-	}
 	const loadedTheme = loadTheme(options.themePath);
 	const highlighter = await createHighlighter({
 		themes: [loadedTheme.theme],
 		langs: defaults.languages as (BundledLanguage | SpecialLanguage)[],
 	});
-	const stylesheets = [KATEX_CSS, PSEUDOCODE_CSS, options.stylesheetPath];
+	const stylesheets = [KATEX_CSS, PSEUDOCODE_CSS];
 	const fontCss = buildFontCss();
+	const stylesheetCss = bundleStylesheet(options.stylesheetPath);
+	const combinedCss = `${fontCss}\n${stylesheetCss}`;
 	const generated: string[] = [];
 
 	try {
@@ -123,7 +123,7 @@ export async function buildDocuments(options: BuildDocumentsOptions): Promise<st
 				{
 					dest: targetPdf,
 					stylesheet: stylesheets,
-					css: fontCss,
+					css: combinedCss,
 					body_class: ['markdown-body'],
 					marked_extensions: createMarkdownExtensions(highlighter, loadedTheme.name),
 					script: [

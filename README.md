@@ -39,14 +39,14 @@ The default conventions are:
 - **Source:** `.` (all Markdown files under the repository root)
 - **Output:** `bin/docs`
 - **Theme:** `themes/e-ink-espresso-soda.json`
-- **Stylesheet:** `styles/remarkable.css` (self-contained with embedded fonts; no network requests)
+- **Stylesheet:** `styles/remarkable.css` (a profile that imports `styles/remarkable/*.css`; self-contained with embedded fonts and no network requests)
 
 Available options, all kebab-case:
 
 - `--source <path>` — Markdown file or directory relative to the repository root.
 - `--output <path>` — output directory relative to the repository root.
 - `--theme <path>` — custom Shiki theme JSON file relative to the repository root.
-- `--stylesheet <path>` — additional CSS stylesheet relative to the repository root.
+- `--stylesheet <path>` — stylesheet profile entry point relative to the repository root.
 - `--config <path>` — configuration file relative to the repository root.
 - `--no-sandbox` — disable the Chrome sandbox when rendering; required on GitHub-hosted Ubuntu runners.
 - `--list` — list discovered Markdown files without rendering.
