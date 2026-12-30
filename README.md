@@ -39,7 +39,7 @@ The default conventions are:
 - **Source:** `.` (all Markdown files under the repository root)
 - **Output:** `bin/docs`
 - **Theme:** `themes/e-ink-espresso-soda.json`
-- **Stylesheet:** `styles/remarkable.css`
+- **Stylesheet:** `styles/remarkable.css` (self-contained system font fallbacks; no network requests)
 
 Available options, all kebab-case:
 

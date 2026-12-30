@@ -1,16 +1,5 @@
-/* 1. Load Literata, Plus Jakarta Sans, Cascadia Code, and Neo Euler (AMS Euler) */
-@import url('https://fonts.googleapis.com/css2?family=Literata&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&display=swap');
-@import url('https://fonts.cdnfonts.com/css/cascadia-code');
-@import url('https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap');
-/* @import url('katex/dist/katex.min.css'); */
-@font-face{
-  font-family: Euler;
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-  src: url(https://fonts.cdnfonts.com/s/19939/euler.woff) format('woff');
-}
+/* 1. System font fallbacks are used by default so rendering needs no network.
+   Supply a custom stylesheet to use locally available or embedded fonts. */
 
 /* 2. A4 Page Setup (all dimensions in millimeters) */
 @page {
