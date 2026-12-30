@@ -100,9 +100,9 @@ jobs:
       output: bin/docs
 ```
 
-Supported inputs are `source`, `output`, `theme`, `stylesheet`, `artifact-name`,
+Supported inputs are `source`, `output`, `theme`, `stylesheet`, `artefact-name`,
 `gutenberg-ref`, and `node-version`. Generated PDFs are uploaded as a workflow
-artifact (`documents` by default) and are not committed to the consumer
+artefact (`documents` by default) and are not committed to the consumer
 repository. Committing PDFs is an explicit opt-in: set `output` to a tracked
 directory and commit the generated files yourself; the workflow never commits.
 

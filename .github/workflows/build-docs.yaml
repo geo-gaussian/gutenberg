@@ -23,8 +23,8 @@ on:
         required: false
         type: string
         default: ''
-      artifact-name:
-        description: Name of the uploaded PDF artifact.
+      artefact-name:
+        description: Name of the uploaded PDF artefact.
         required: false
         type: string
         default: 'documents'
@@ -39,9 +39,9 @@ on:
         type: string
         default: '26.5.0'
     outputs:
-      artifact-name:
-        description: Name of the uploaded PDF artifact.
-        value: ${{ jobs.build.outputs.artifact-name }}
+      artefact-name:
+        description: Name of the uploaded PDF artefact.
+        value: ${{ jobs.build.outputs.artefact-name }}
 
 permissions:
   contents: read
@@ -50,7 +50,7 @@ jobs:
   build:
     runs-on: ubuntu-latest
     outputs:
-      artifact-name: ${{ inputs.artifact-name }}
+      artefact-name: ${{ inputs.artefact-name }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -82,6 +82,6 @@ jobs:
       - name: Upload PDFs
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ inputs.artifact-name }}
+          name: ${{ inputs.artefact-name }}
           path: ${{ inputs.output }}
           if-no-files-found: error
