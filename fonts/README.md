@@ -16,10 +16,11 @@ data URLs and injects them into each rendered document.
 | Euler-Math 0.77 (alias `Euler`) | `euler-math/Euler-Math.otf`            | [CTAN euler-math](https://ctan.org/pkg/euler-math), retrieved 2026-12-30         | [euler-math-OFL.txt](licenses/euler-math-OFL.txt)               |
 
 All listed fonts are distributed under the SIL Open Font License 1.1. The
-font files are kept in their upstream form; the local CSS files preserve the
-upstream family names, weights and Unicode subset ranges. Euler-Math is exposed
-to the stylesheet through the `Euler` family alias that the original stylesheet
-already used.
+font files are kept in their upstream form, with descriptive local filenames
+such as `literata-latin.woff2` or `noto-color-emoji-3.woff2`; the local CSS
+files preserve the upstream family names, weights and Unicode subset ranges.
+Euler-Math is exposed to the stylesheet through the `Euler` family alias that
+the original stylesheet already used.
 
 When updating fonts, replace the files and their stylesheet from upstream,
 refresh the licence text if it changed, and regenerate the PDF smoke fixture.

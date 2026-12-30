@@ -28,9 +28,8 @@ function mimeTypeFor(filePath: string): string {
 }
 
 function fontFileForUrl(stylesDirectory: string, url: string): string {
-	if (/^https?:\/\//i.test(url)) {
-		const pathname = new URL(url).pathname;
-		return path.join(stylesDirectory, path.basename(pathname));
+	if (/^(?:https?:)?\/\//i.test(url)) {
+		throw new Error(`Remote font URL is not allowed: ${url}`);
 	}
 	return path.resolve(stylesDirectory, url);
 }
