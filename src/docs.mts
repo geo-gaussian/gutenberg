@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { mdToPdf } from 'md-to-pdf';
-import markedKatex from 'marked-katex-extension';
 import {
 	createHighlighter,
 	type BundledLanguage,
@@ -19,6 +18,7 @@ import {
 } from './assets.mjs';
 import { loadRenderingDefaults } from './config.mjs';
 import { buildFontCss } from './fonts.mjs';
+import { createMarkdownExtensions } from './markdown-renderer.mjs';
 
 export interface BuildDocumentsOptions {
 	rootDir: string;
@@ -125,53 +125,7 @@ export async function buildDocuments(options: BuildDocumentsOptions): Promise<st
 					stylesheet: stylesheets,
 					css: fontCss,
 					body_class: ['markdown-body'],
-					marked_extensions: [
-						markedKatex({ throwOnError: false }),
-						{
-							renderer: {
-								code(text: string, info?: string) {
-									const lang = (info || '').trim().split(/\s+/)[0];
-									if (lang === 'mermaid') {
-										return `<div class="mermaid">${text}</div>`;
-									}
-									if (lang === 'algorithm') {
-										const captionMatch = text.match(/\\caption\{([^}]*)\}/);
-										const caption = captionMatch ? captionMatch[1] : 'noname';
-										text = text.replace(/\\caption\{([^}]*)\}/, '');
-										text = `
-                    \\begin{algorithm}
-                    \\caption{${caption}}
-                    \\begin{algorithmic}
-                    ${text}
-                    \\end{algorithmic}
-                    \\end{algorithm}
-                  `;
-										const escaped = text
-											.replace(/&/g, '&amp;')
-											.replace(/</g, '&lt;')
-											.replace(/>/g, '&gt;');
-										return `<pre class="pseudocode">${escaped}</pre>\n`;
-									}
-									text = text.replace(/\t/g, '  ');
-									const loadedLangs = highlighter.getLoadedLanguages();
-									const resolvedLang: BundledLanguage | SpecialLanguage = loadedLangs.includes(lang)
-										? (lang as BundledLanguage)
-										: 'text';
-									return highlighter.codeToHtml(text, {
-										lang: resolvedLang,
-										theme: loadedTheme.name,
-									});
-								},
-								heading(text: string, level: number) {
-									const alignedText = text.replace(
-										/^\s*(\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic})*)\s*/u,
-										'<span class="heading-emoji">$1</span>',
-									);
-									return `<h${level}>${alignedText}</h${level}>\n`;
-								},
-							},
-						},
-					],
+					marked_extensions: createMarkdownExtensions(highlighter, loadedTheme.name),
 					script: [
 						{ path: KATEX_JS },
 						{ path: PSEUDOCODE_JS },
