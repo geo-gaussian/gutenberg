@@ -12,7 +12,7 @@
 		"lint": "pnpm run lint:format && pnpm run lint:types",
 		"lint:format": "prettier --check \"**/*.{json,md,mjs,mts,ts,yaml,yml}\"",
 		"lint:types": "tsc --noEmit",
-		"test": "node --import tsx --test tests/*.test.mts",
+		"test": "node --import tsx --test-timeout=120000 --test-force-exit --test tests/*.test.mts",
 		"format": "prettier --write \"**/*.{json,md,mjs,mts,ts,yaml,yml}\"",
 		"docs:build": "tsx src/cli.mts",
 		"docs:list": "tsx src/cli.mts --list",
