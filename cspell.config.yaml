@@ -16,7 +16,9 @@ ignoreRegExpList:
   - '/Noto Color Emoji/g'
 
 overrides:
-  - filename: src/docs.mts
+  - filename:
+      - src/docs.mts
+      - scripts/render-document.js
     ignoreRegExpList:
       - '/mermaid\.initialize/g'
       - '/style\.color/g'
