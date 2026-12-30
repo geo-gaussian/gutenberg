@@ -123,3 +123,7 @@ pnpm test
 The test suite includes a smoke fixture that renders tables, KaTeX maths,
 Mermaid diagrams, pseudocode and highlighted code to a PDF, plus failure cases
 for invalid targets and missing assets.
+
+Spelling and terminology are checked in CI through the shared
+[Panini](https://github.com/geo-gaussian/panini) reusable workflow.
+Project-specific words and exceptions live in `cspell.config.yaml`.
