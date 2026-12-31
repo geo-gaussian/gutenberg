@@ -27,4 +27,4 @@ jobs:
         env:
           GUTENBERG_NO_SANDBOX: '1'
   spelling:
-    uses: geo-gaussian/panini/.github/workflows/check-spelling.yaml@v0.1.1
+    uses: geo-gaussian/panini/.github/workflows/check-spelling.yaml@v0.2.0
