@@ -37,3 +37,8 @@ test('uses the Bun formatter instead of Prettier', () => {
 	assert.match(metadata.scripts?.['lint:format'] ?? '', /^bun fmt --check\b/);
 	assert.match(metadata.scripts?.format ?? '', /^bun fmt\b/);
 });
+
+test('uses bun check instead of tsc', () => {
+	assert.equal(metadata.devDependencies?.typescript, undefined);
+	assert.match(metadata.scripts?.['lint:types'] ?? '', /^bun check\b/);
+});
