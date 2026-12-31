@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
-import { test } from 'node:test';
+import { test } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 
 const moduleRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -9,7 +9,7 @@ const cliPath = path.join(moduleRoot, 'src/cli.mts');
 const fixtureDir = path.join(moduleRoot, 'tests/fixtures/basic');
 
 function runCli(args: string[]) {
-	return spawnSync(process.execPath, ['--import', 'tsx', cliPath, ...args], {
+	return spawnSync(process.execPath, [cliPath, ...args], {
 		cwd: moduleRoot,
 		encoding: 'utf8',
 	});

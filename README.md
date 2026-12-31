@@ -13,15 +13,14 @@ versioning, configuration precedence, and release expectations follow the
 
 ## 🛠️ Requirements
 
-- Node.js 24 or later
 - Bun 1.5.0
 - Chrome for Puppeteer, installed explicitly with `bun run browsers:install`
 
-This repository is trialling Bun 1.5 as its package manager while keeping
-Node.js as the runtime. Dependency lifecycle scripts are disabled by
-`trustedDependencies: []` in `package.json` and `install.ignoreScripts` in
-`bunfig.toml`, so the browser installation is a separate, explicit step. Run
-`bun pm untrusted` to inspect lifecycle scripts blocked during installation.
+This repository uses Bun 1.5 as its package manager and runtime. Dependency
+lifecycle scripts are disabled by `trustedDependencies: []` in `package.json`
+and `install.ignoreScripts` in `bunfig.toml`, so the browser installation is a
+separate, explicit step. Run `bun pm untrusted` to inspect lifecycle scripts
+blocked during installation.
 
 ```sh
 bun install --frozen-lockfile

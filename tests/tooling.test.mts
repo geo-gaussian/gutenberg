@@ -1,11 +1,13 @@
+import { test } from 'bun:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { test } from 'node:test';
 
 interface PackageMetadata {
 	packageManager?: string;
 	trustedDependencies?: unknown;
 	engines?: Record<string, string>;
+	devDependencies?: Record<string, string>;
+	scripts?: Record<string, string>;
 }
 
 const metadata = JSON.parse(
@@ -22,7 +24,12 @@ test('pins the Bun package manager version', () => {
 	assert.equal(metadata.packageManager, 'bun@1.5.0');
 });
 
-test('keeps Node.js as the declared runtime', () => {
-	assert.match(metadata.engines?.node ?? '', /\d/);
-	assert.equal(metadata.engines?.pnpm, undefined);
+test('declares Bun as the runtime', () => {
+	assert.match(metadata.engines?.bun ?? '', /\d/);
+	assert.equal(metadata.engines?.node, undefined);
+});
+
+test('runs scripts without Node.js or tsx', () => {
+	assert.equal(metadata.devDependencies?.tsx, undefined);
+	assert.doesNotMatch(JSON.stringify(metadata.scripts), /\bnode\b|tsx/);
 });
