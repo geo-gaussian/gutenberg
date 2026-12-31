@@ -10,6 +10,11 @@ indent_size = 2
 tab_width = 2
 max_line_length = 120
 
+[*.{js,mjs,cjs,jsx,ts,mts,cts,tsx,json,jsonc}]
+indent_style = tab
+indent_size = 2
+tab_width = 2
+
 [Makefile]
 indent_style = tab
 
@@ -19,6 +24,12 @@ indent_size = 2
 tab_width = 2
 
 [*.{md,markdown}]
+max_line_length = off
+
+[fonts/**/*.css]
+max_line_length = off
+
+[*.lock]
 max_line_length = off
 
 [LICENSE]
