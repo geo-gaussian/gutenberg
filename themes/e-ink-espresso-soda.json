@@ -83,12 +83,7 @@
 		},
 		{
 			"name": "Variables",
-			"scope": [
-				"variable",
-				"support.variable",
-				"meta.at-rule.include.scss",
-				"punctuation.definition.variable.less"
-			],
+			"scope": ["variable", "support.variable", "meta.at-rule.include.scss", "punctuation.definition.variable.less"],
 			"settings": {
 				"foreground": "#1D5280"
 			}
@@ -504,10 +499,7 @@
 		},
 		{
 			"name": "SCSS: Extend values",
-			"scope": [
-				"meta.at-rule.extend.scss",
-				"meta.at-rule.extend.scss support.constant.mathematical-symbols.scss"
-			],
+			"scope": ["meta.at-rule.extend.scss", "meta.at-rule.extend.scss support.constant.mathematical-symbols.scss"],
 			"settings": {
 				"foreground": "#1D5678"
 			}

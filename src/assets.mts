@@ -8,13 +8,7 @@ export const DEFAULT_STYLESHEET_PATH = path.join(MODULE_ROOT, 'styles/remarkable
 
 export const KATEX_CSS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.css');
 export const KATEX_JS = path.join(MODULE_ROOT, 'node_modules/katex/dist/katex.min.js');
-export const PSEUDOCODE_CSS = path.join(
-	MODULE_ROOT,
-	'node_modules/pseudocode/build/pseudocode.min.css',
-);
-export const PSEUDOCODE_JS = path.join(
-	MODULE_ROOT,
-	'node_modules/pseudocode/build/pseudocode.min.js',
-);
+export const PSEUDOCODE_CSS = path.join(MODULE_ROOT, 'node_modules/pseudocode/build/pseudocode.min.css');
+export const PSEUDOCODE_JS = path.join(MODULE_ROOT, 'node_modules/pseudocode/build/pseudocode.min.js');
 export const MERMAID_JS = path.join(MODULE_ROOT, 'node_modules/mermaid/dist/mermaid.min.js');
 export const RENDER_DOCUMENT_JS = path.join(MODULE_ROOT, 'scripts/render-document.js');

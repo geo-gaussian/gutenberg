@@ -10,9 +10,7 @@ interface PackageMetadata {
 	scripts?: Record<string, string>;
 }
 
-const metadata = JSON.parse(
-	readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-) as PackageMetadata;
+const metadata = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as PackageMetadata;
 const bunfig = readFileSync(new URL('../bunfig.toml', import.meta.url), 'utf8');
 
 test('disables dependency lifecycle scripts explicitly', () => {
