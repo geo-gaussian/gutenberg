@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
-import { describe, test } from 'node:test';
+import { describe, test } from 'bun:test';
 import { fileURLToPath } from 'node:url';
 import { DEFAULT_STYLESHEET_PATH, DEFAULT_THEME_PATH } from '../src/assets.mjs';
 import {
