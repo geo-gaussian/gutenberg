@@ -3,26 +3,26 @@
 
 /* 2. A4 Page Setup (all dimensions in millimeters) */
 @page {
-  size: 210mm 297mm;
-  margin: 18mm 16mm;
+	size: 210mm 297mm;
+	margin: 18mm 16mm;
 }
 
 * {
-  -webkit-print-color-adjust: exact;
-  print-color-adjust: exact;
-  box-sizing: border-box;
+	-webkit-print-color-adjust: exact;
+	print-color-adjust: exact;
+	box-sizing: border-box;
 }
 
 /* 3. Base Book Typography (scoped to .markdown-body so KaTeX metrics stay intact) */
 .markdown-body {
-  font-family: 'Literata', Charter, Georgia, serif;
-  font-size: 14pt;
-  line-height: 1.55;
-  color: #000;
-  max-width: none;
-  padding: 0;
-  text-align: justify;
-  hyphens: auto;
+	font-family: 'Literata', Charter, Georgia, serif;
+	font-size: 14pt;
+	line-height: 1.55;
+	color: #000;
+	max-width: none;
+	padding: 0;
+	text-align: justify;
+	hyphens: auto;
 }
 
 /* 4. Headings in Plus Jakarta Sans */
@@ -32,76 +32,76 @@
 .markdown-body h4,
 .markdown-body h5,
 .markdown-body h6 {
-  font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif;
-  font-weight: 700;
-  letter-spacing: -0.015em;
-  color: #000;
-  text-align: left;
-  break-after: avoid;
-  page-break-after: avoid;
-  break-inside: avoid;
-  margin-top: 1.6em;
-  margin-bottom: 0.5em;
+	font-family: 'Plus Jakarta Sans', 'Helvetica Neue', Arial, sans-serif;
+	font-weight: 700;
+	letter-spacing: -0.015em;
+	color: #000;
+	text-align: left;
+	break-after: avoid;
+	page-break-after: avoid;
+	break-inside: avoid;
+	margin-top: 1.6em;
+	margin-bottom: 0.5em;
 }
 
 /* Vertically align leading emojis with Plus Jakarta Sans cap height */
 .markdown-body .heading-emoji {
-  display: inline-block;
-  font-family: 'Noto Color Emoji', sans-serif;
-  font-weight: 400;
-  font-size: 0.85em;
-  line-height: 1;
-  vertical-align: 0.08em;
-  margin-right: 0.3em;
+	display: inline-block;
+	font-family: 'Noto Color Emoji', sans-serif;
+	font-weight: 400;
+	font-size: 0.85em;
+	line-height: 1;
+	vertical-align: 0.08em;
+	margin-right: 0.3em;
 }
 
 .markdown-body h1 {
-  font-size: 20pt;
-  border-bottom: 1.5pt solid #000;
-  padding-bottom: 4pt;
+	font-size: 20pt;
+	border-bottom: 1.5pt solid #000;
+	padding-bottom: 4pt;
 }
 
 .markdown-body h2 {
-  font-size: 16pt;
-  border-bottom: 0.5pt solid #777;
-  padding-bottom: 2pt;
+	font-size: 16pt;
+	border-bottom: 0.5pt solid #777;
+	padding-bottom: 2pt;
 }
 
 .markdown-body h3 {
-  font-size: 15pt;
+	font-size: 15pt;
 }
 
 .markdown-body h4,
 .markdown-body h5,
 .markdown-body h6 {
-  font-size: 14pt;
+	font-size: 14pt;
 }
 
 /* 5. Paragraphs, Lists & Blockquotes */
 .markdown-body p,
 .markdown-body li {
-  orphans: 3;
-  widows: 3;
-  margin-bottom: 0.75em;
+	orphans: 3;
+	widows: 3;
+	margin-bottom: 0.75em;
 }
 
 .markdown-body ul,
 .markdown-body ol {
-  padding-left: 1.5em;
-  margin-bottom: 0.85em;
+	padding-left: 1.5em;
+	margin-bottom: 0.85em;
 }
 
 .markdown-body blockquote {
-  margin: 1em 0;
-  padding: 0.5em 1em;
-  border-left: 3pt solid #333;
-  background-color: #f7f7f7;
-  font-style: italic;
-  color: #111;
+	margin: 1em 0;
+	padding: 0.5em 1em;
+	border-left: 3pt solid #333;
+	background-color: #f7f7f7;
+	font-style: italic;
+	color: #111;
 }
 
 /* 6. Links (print/E-Ink safe) */
 .markdown-body a {
-  color: #000;
-  text-decoration: underline;
+	color: #000;
+	text-decoration: underline;
 }
