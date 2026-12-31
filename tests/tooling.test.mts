@@ -42,3 +42,8 @@ test('uses bun check instead of tsc', () => {
 	assert.equal(metadata.devDependencies?.typescript, undefined);
 	assert.match(metadata.scripts?.['lint:types'] ?? '', /^bun check\b/);
 });
+
+test('runs the Bun built-in linter', () => {
+	assert.match(metadata.scripts?.['lint:code'] ?? '', /^bun lint --no-script\b/);
+	assert.match(metadata.scripts?.lint ?? '', /lint:code/);
+});

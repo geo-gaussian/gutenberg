@@ -47,7 +47,7 @@ describe('stylesheet bundling', () => {
 			const result = bundleStylesheet(path.join(root, 'profile.css'));
 			assert.doesNotMatch(result, /@import/);
 			const positions = ['.base', '.nested', '.extra', '.profile'].map((selector) => result.indexOf(selector));
-			assert.ok(positions.every((position, index) => position >= 0));
+			assert.ok(positions.every((position) => position >= 0));
 			assert.deepEqual(
 				positions,
 				[...positions].sort((left, right) => left - right),
