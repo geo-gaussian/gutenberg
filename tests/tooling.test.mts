@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { test } from 'node:test';
+
+interface PackageMetadata {
+	packageManager?: string;
+	trustedDependencies?: unknown;
+	engines?: Record<string, string>;
+}
+
+const metadata = JSON.parse(
+	readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+) as PackageMetadata;
+const bunfig = readFileSync(new URL('../bunfig.toml', import.meta.url), 'utf8');
+
+test('disables dependency lifecycle scripts explicitly', () => {
+	assert.deepEqual(metadata.trustedDependencies, []);
+	assert.match(bunfig, /^\[install\]\nignoreScripts = true$/m);
+});
+
+test('pins the Bun package manager version', () => {
+	assert.equal(metadata.packageManager, 'bun@1.5.0');
+});
+
+test('keeps Node.js as the declared runtime', () => {
+	assert.match(metadata.engines?.node ?? '', /\d/);
+	assert.equal(metadata.engines?.pnpm, undefined);
+});

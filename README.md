@@ -14,16 +14,18 @@ versioning, configuration precedence, and release expectations follow the
 ## 🛠️ Requirements
 
 - Node.js 24 or later
-- pnpm 12.21.0
-- Chrome for Puppeteer, installed explicitly with `pnpm run browsers:install`
+- Bun 1.5.0
+- Chrome for Puppeteer, installed explicitly with `bun run browsers:install`
 
-Dependency install scripts are disabled in `.npmrc` and explicitly denied for
-known build-script packages in `pnpm-workspace.yaml`, so the browser
-installation is a separate, explicit step.
+This repository is trialling Bun 1.5 as its package manager while keeping
+Node.js as the runtime. Dependency lifecycle scripts are disabled by
+`trustedDependencies: []` in `package.json` and `install.ignoreScripts` in
+`bunfig.toml`, so the browser installation is a separate, explicit step. Run
+`bun pm untrusted` to inspect lifecycle scripts blocked during installation.
 
 ```sh
-pnpm install --frozen-lockfile
-pnpm run browsers:install
+bun install --frozen-lockfile
+bun run browsers:install
 ```
 
 ## 🚀 Local Usage
@@ -31,7 +33,7 @@ pnpm run browsers:install
 Render every Markdown file under the repository root to `bin/docs`:
 
 ```sh
-pnpm exec tsx src/cli.mts
+bun run docs:print
 ```
 
 The default conventions are:
@@ -55,9 +57,9 @@ Available options, all kebab-case:
 For example:
 
 ```sh
-pnpm exec tsx src/cli.mts --source docs --output bin/docs
-pnpm exec tsx src/cli.mts --list --source docs
-pnpm exec tsx src/cli.mts --root ../some-repository --output bin/docs
+bun run docs:print --source docs --output bin/docs
+bun run docs:list --source docs
+bun run docs:print --root ../some-repository --output bin/docs
 ```
 
 ## 🔤 Typography
@@ -119,8 +121,8 @@ sandbox enabled unless `--no-sandbox` or `no-sandbox: true` is configured.
 ## ✅ Checks
 
 ```sh
-pnpm run lint
-pnpm test
+bun run lint
+bun run test
 ```
 
 The test suite includes a smoke fixture that renders tables, KaTeX maths,
