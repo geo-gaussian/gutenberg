@@ -3,10 +3,7 @@ import type { BundledLanguage, SpecialLanguage } from 'shiki';
 
 export interface MarkdownHighlighter {
 	getLoadedLanguages(): string[];
-	codeToHtml(
-		text: string,
-		options: { lang: BundledLanguage | SpecialLanguage; theme: string },
-	): string;
+	codeToHtml(text: string, options: { lang: BundledLanguage | SpecialLanguage; theme: string }): string;
 }
 
 export function renderCodeBlock(

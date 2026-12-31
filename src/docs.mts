@@ -2,20 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { mdToPdf } from 'md-to-pdf';
-import {
-	createHighlighter,
-	type BundledLanguage,
-	type SpecialLanguage,
-	type ThemeRegistrationAny,
-} from 'shiki';
-import {
-	KATEX_CSS,
-	KATEX_JS,
-	MERMAID_JS,
-	PSEUDOCODE_CSS,
-	PSEUDOCODE_JS,
-	RENDER_DOCUMENT_JS,
-} from './assets.mjs';
+import { createHighlighter, type BundledLanguage, type SpecialLanguage, type ThemeRegistrationAny } from 'shiki';
+import { KATEX_CSS, KATEX_JS, MERMAID_JS, PSEUDOCODE_CSS, PSEUDOCODE_JS, RENDER_DOCUMENT_JS } from './assets.mjs';
 import { loadRenderingDefaults } from './config.mjs';
 import { buildFontCss } from './fonts.mjs';
 import { createMarkdownExtensions } from './markdown-renderer.mjs';
@@ -126,12 +114,7 @@ export async function buildDocuments(options: BuildDocumentsOptions): Promise<st
 					css: combinedCss,
 					body_class: ['markdown-body'],
 					marked_extensions: createMarkdownExtensions(highlighter, loadedTheme.name),
-					script: [
-						{ path: KATEX_JS },
-						{ path: PSEUDOCODE_JS },
-						{ path: MERMAID_JS },
-						{ path: RENDER_DOCUMENT_JS },
-					],
+					script: [{ path: KATEX_JS }, { path: PSEUDOCODE_JS }, { path: MERMAID_JS }, { path: RENDER_DOCUMENT_JS }],
 					pdf_options: {
 						preferCSSPageSize: true,
 						printBackground: true,

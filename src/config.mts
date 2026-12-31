@@ -6,10 +6,7 @@ import { DEFAULT_STYLESHEET_PATH, DEFAULT_THEME_PATH, MODULE_ROOT } from './asse
 export const DEFAULT_SOURCE = '.';
 export const DEFAULT_OUTPUT = 'bin/docs';
 export const DEFAULT_CONFIG_FILE = 'gutenberg.yaml';
-export const DEFAULT_RENDERING_DEFAULTS_PATH = path.join(
-	MODULE_ROOT,
-	'config/rendering-defaults.yaml',
-);
+export const DEFAULT_RENDERING_DEFAULTS_PATH = path.join(MODULE_ROOT, 'config/rendering-defaults.yaml');
 
 export interface RenderingDefaults {
 	ignoredDirectories: string[];
@@ -55,31 +52,19 @@ function expectRecord(value: unknown, source: string): Record<string, unknown> {
 	return value;
 }
 
-function expectKeys(
-	record: Record<string, unknown>,
-	allowed: readonly string[],
-	source: string,
-): void {
+function expectKeys(record: Record<string, unknown>, allowed: readonly string[], source: string): void {
 	const keys = Object.keys(record);
 	const unknownKeys = keys.filter((key) => !allowed.includes(key));
 	if (unknownKeys.length > 0) {
-		throw new Error(
-			`Invalid rendering defaults in ${source}: unknown key(s): ${unknownKeys.join(', ')}.`,
-		);
+		throw new Error(`Invalid rendering defaults in ${source}: unknown key(s): ${unknownKeys.join(', ')}.`);
 	}
 	const missingKeys = allowed.filter((key) => !keys.includes(key));
 	if (missingKeys.length > 0) {
-		throw new Error(
-			`Invalid rendering defaults in ${source}: missing key(s): ${missingKeys.join(', ')}.`,
-		);
+		throw new Error(`Invalid rendering defaults in ${source}: missing key(s): ${missingKeys.join(', ')}.`);
 	}
 }
 
-function expectOptionalString(
-	record: Record<string, unknown>,
-	key: string,
-	source: string,
-): string {
+function expectOptionalString(record: Record<string, unknown>, key: string, source: string): string {
 	const value = record[key];
 	if (typeof value !== 'string' || value.trim() === '') {
 		throw new Error(`Invalid configuration in ${source}: "${key}" must be a non-empty string.`);
@@ -92,13 +77,9 @@ export function validateConfig(raw: unknown, source = DEFAULT_CONFIG_FILE): Gute
 	if (!isRecord(raw)) {
 		throw new Error(`Invalid configuration in ${source}: expected a mapping.`);
 	}
-	const unknownKeys = Object.keys(raw).filter(
-		(key) => !CONFIG_KEYS.includes(key as (typeof CONFIG_KEYS)[number]),
-	);
+	const unknownKeys = Object.keys(raw).filter((key) => !CONFIG_KEYS.includes(key as (typeof CONFIG_KEYS)[number]));
 	if (unknownKeys.length > 0) {
-		throw new Error(
-			`Invalid configuration in ${source}: unknown key(s): ${unknownKeys.join(', ')}.`,
-		);
+		throw new Error(`Invalid configuration in ${source}: unknown key(s): ${unknownKeys.join(', ')}.`);
 	}
 	const config: GutenbergConfig = {};
 	for (const key of STRING_CONFIG_KEYS) {
@@ -120,38 +101,26 @@ function expectStringArray(value: unknown, pathName: string): string[] {
 	}
 	const result = value.map((item, index) => {
 		if (typeof item !== 'string' || item.trim() === '') {
-			throw new Error(
-				`Invalid rendering defaults in ${pathName}: item ${index} must be a non-empty string.`,
-			);
+			throw new Error(`Invalid rendering defaults in ${pathName}: item ${index} must be a non-empty string.`);
 		}
 		return item;
 	});
 	if (new Set(result).size !== result.length) {
-		throw new Error(
-			`Invalid rendering defaults in ${pathName}: duplicate entries are not allowed.`,
-		);
+		throw new Error(`Invalid rendering defaults in ${pathName}: duplicate entries are not allowed.`);
 	}
 	return result;
 }
 
-export function validateRenderingDefaults(
-	raw: unknown,
-	source = DEFAULT_RENDERING_DEFAULTS_PATH,
-): RenderingDefaults {
+export function validateRenderingDefaults(raw: unknown, source = DEFAULT_RENDERING_DEFAULTS_PATH): RenderingDefaults {
 	const record = expectRecord(raw, source);
 	expectKeys(record, ['ignored-directories', 'languages'], source);
 	return {
-		ignoredDirectories: expectStringArray(
-			record['ignored-directories'],
-			`${source} ignored-directories`,
-		),
+		ignoredDirectories: expectStringArray(record['ignored-directories'], `${source} ignored-directories`),
 		languages: expectStringArray(record.languages, `${source} languages`),
 	};
 }
 
-export function loadRenderingDefaults(
-	filePath = DEFAULT_RENDERING_DEFAULTS_PATH,
-): RenderingDefaults {
+export function loadRenderingDefaults(filePath = DEFAULT_RENDERING_DEFAULTS_PATH): RenderingDefaults {
 	let parsed: unknown;
 	try {
 		parsed = parse(readFileSync(filePath, 'utf8'), { uniqueKeys: true });
@@ -207,9 +176,7 @@ export function resolveDocumentOptions(
 		sourcePath: resolveFromRoot(resolvedRoot, source),
 		outputDir: resolveFromRoot(resolvedRoot, output),
 		themePath: theme ? resolveFromRoot(resolvedRoot, theme) : DEFAULT_THEME_PATH,
-		stylesheetPath: stylesheet
-			? resolveFromRoot(resolvedRoot, stylesheet)
-			: DEFAULT_STYLESHEET_PATH,
+		stylesheetPath: stylesheet ? resolveFromRoot(resolvedRoot, stylesheet) : DEFAULT_STYLESHEET_PATH,
 		noSandbox: overrides.noSandbox ?? config.noSandbox ?? false,
 	};
 }

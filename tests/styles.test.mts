@@ -20,9 +20,7 @@ describe('stylesheet bundling', () => {
 		]) {
 			assert.ok(css.includes(expected), `expected bundled CSS to include ${expected}`);
 		}
-		const order = ['.markdown-body {', '.katex', '.markdown-body table', '.ps-root'].map((item) =>
-			css.indexOf(item),
-		);
+		const order = ['.markdown-body {', '.katex', '.markdown-body table', '.ps-root'].map((item) => css.indexOf(item));
 		assert.deepEqual(
 			order,
 			[...order].sort((left, right) => left - right),
@@ -35,11 +33,9 @@ describe('stylesheet bundling', () => {
 			await mkdir(path.join(root, 'theme'));
 			await writeFile(
 				path.join(root, 'profile.css'),
-				[
-					"@import './theme/base.css';",
-					'@import url("theme/extra.css");',
-					'.profile { content: "profile"; }',
-				].join('\n'),
+				["@import './theme/base.css';", '@import url("theme/extra.css");', '.profile { content: "profile"; }'].join(
+					'\n',
+				),
 			);
 			await writeFile(path.join(root, 'theme', 'base.css'), '.base { content: "base"; }\n');
 			await writeFile(
@@ -50,9 +46,7 @@ describe('stylesheet bundling', () => {
 
 			const result = bundleStylesheet(path.join(root, 'profile.css'));
 			assert.doesNotMatch(result, /@import/);
-			const positions = ['.base', '.nested', '.extra', '.profile'].map((selector) =>
-				result.indexOf(selector),
-			);
+			const positions = ['.base', '.nested', '.extra', '.profile'].map((selector) => result.indexOf(selector));
 			assert.ok(positions.every((position, index) => position >= 0));
 			assert.deepEqual(
 				positions,
@@ -67,31 +61,16 @@ describe('stylesheet bundling', () => {
 		const root = await mkdtemp(path.join(os.tmpdir(), 'gutenberg-styles-'));
 		try {
 			await writeFile(path.join(root, 'remote.css'), "@import 'https://example.com/theme.css';\n");
-			assert.throws(
-				() => bundleStylesheet(path.join(root, 'remote.css')),
-				/Remote stylesheet import/,
-			);
+			assert.throws(() => bundleStylesheet(path.join(root, 'remote.css')), /Remote stylesheet import/);
 
-			await writeFile(
-				path.join(root, 'protocol-remote.css'),
-				"@import '//example.com/theme.css';\n",
-			);
-			assert.throws(
-				() => bundleStylesheet(path.join(root, 'protocol-remote.css')),
-				/Remote stylesheet import/,
-			);
+			await writeFile(path.join(root, 'protocol-remote.css'), "@import '//example.com/theme.css';\n");
+			assert.throws(() => bundleStylesheet(path.join(root, 'protocol-remote.css')), /Remote stylesheet import/);
 
 			await writeFile(path.join(root, 'missing.css'), "@import './nope.css';\n");
-			assert.throws(
-				() => bundleStylesheet(path.join(root, 'missing.css')),
-				/Stylesheet file not found/,
-			);
+			assert.throws(() => bundleStylesheet(path.join(root, 'missing.css')), /Stylesheet file not found/);
 
 			await writeFile(path.join(root, 'media.css'), "@import './base.css' print;\n");
-			assert.throws(
-				() => bundleStylesheet(path.join(root, 'media.css')),
-				/media conditions are not supported/,
-			);
+			assert.throws(() => bundleStylesheet(path.join(root, 'media.css')), /media conditions are not supported/);
 
 			await writeFile(path.join(root, 'a.css'), "@import './b.css';\n");
 			await writeFile(path.join(root, 'b.css'), "@import './a.css';\n");

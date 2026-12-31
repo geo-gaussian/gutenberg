@@ -29,12 +29,7 @@ describe('Markdown rendering rules', () => {
 
 	test('renders algorithm fences as escaped pseudocode with a caption', () => {
 		const { highlighter, calls } = createFakeHighlighter();
-		const result = renderCodeBlock(
-			'\\caption{Example}\nx <- a < b',
-			'algorithm',
-			highlighter,
-			'theme',
-		);
+		const result = renderCodeBlock('\\caption{Example}\nx <- a < b', 'algorithm', highlighter, 'theme');
 		assert.match(result, /^<pre class="pseudocode">/);
 		assert.match(result, /\\caption\{Example\}/);
 		assert.match(result, /x &lt;- a &lt; b/);
@@ -65,10 +60,7 @@ describe('Markdown rendering rules', () => {
 	});
 
 	test('wraps leading heading emoji in a styled span', () => {
-		assert.equal(
-			renderHeading('🚀 Launch', 2),
-			'<h2><span class="heading-emoji">🚀</span>Launch</h2>\n',
-		);
+		assert.equal(renderHeading('🚀 Launch', 2), '<h2><span class="heading-emoji">🚀</span>Launch</h2>\n');
 		assert.equal(renderHeading('Plain heading', 3), '<h3>Plain heading</h3>\n');
 	});
 

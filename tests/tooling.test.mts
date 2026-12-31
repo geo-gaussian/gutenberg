@@ -10,9 +10,7 @@ interface PackageMetadata {
 	scripts?: Record<string, string>;
 }
 
-const metadata = JSON.parse(
-	readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
-) as PackageMetadata;
+const metadata = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as PackageMetadata;
 const bunfig = readFileSync(new URL('../bunfig.toml', import.meta.url), 'utf8');
 
 test('disables dependency lifecycle scripts explicitly', () => {
@@ -32,4 +30,10 @@ test('declares Bun as the runtime', () => {
 test('runs scripts without Node.js or tsx', () => {
 	assert.equal(metadata.devDependencies?.tsx, undefined);
 	assert.doesNotMatch(JSON.stringify(metadata.scripts), /\bnode\b|tsx/);
+});
+
+test('uses the Bun formatter instead of Prettier', () => {
+	assert.equal(metadata.devDependencies?.prettier, undefined);
+	assert.match(metadata.scripts?.['lint:format'] ?? '', /^bun fmt --check\b/);
+	assert.match(metadata.scripts?.format ?? '', /^bun fmt\b/);
 });

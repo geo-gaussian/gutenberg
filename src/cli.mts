@@ -21,10 +21,7 @@ program
 	.name('gutenberg')
 	.description('Render Markdown documents as printable PDFs.')
 	.option('--root <path>', 'Repository root to operate on (default: current directory).')
-	.option(
-		'--source <path>',
-		'Markdown file or directory relative to the repository root (default: .).',
-	)
+	.option('--source <path>', 'Markdown file or directory relative to the repository root (default: .).')
 	.option('--output <path>', 'Directory for generated PDFs relative to the repository root.')
 	.option('--theme <path>', 'Shiki theme JSON file relative to the repository root.')
 	.option('--stylesheet <path>', 'Stylesheet profile entry point relative to the repository root.')

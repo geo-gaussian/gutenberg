@@ -58,10 +58,7 @@ describe('configuration', () => {
 	});
 
 	test('loads rendering defaults from config/rendering-defaults.yaml', () => {
-		assert.equal(
-			DEFAULT_RENDERING_DEFAULTS_PATH,
-			path.join(moduleRoot, 'config/rendering-defaults.yaml'),
-		);
+		assert.equal(DEFAULT_RENDERING_DEFAULTS_PATH, path.join(moduleRoot, 'config/rendering-defaults.yaml'));
 		const defaults = loadRenderingDefaults();
 		assert.ok(defaults.ignoredDirectories.includes('node_modules'));
 		assert.ok(defaults.ignoredDirectories.includes('.gutenberg-module'));
@@ -71,11 +68,7 @@ describe('configuration', () => {
 
 	test('validates rendering defaults', () => {
 		assert.throws(
-			() =>
-				validateRenderingDefaults(
-					{ 'ignored-directories': ['a'], languages: ['b'], extra: true },
-					'test',
-				),
+			() => validateRenderingDefaults({ 'ignored-directories': ['a'], languages: ['b'], extra: true }, 'test'),
 			/unknown key/,
 		);
 		assert.throws(
@@ -83,8 +76,7 @@ describe('configuration', () => {
 			/non-empty list/,
 		);
 		assert.throws(
-			() =>
-				validateRenderingDefaults({ 'ignored-directories': ['a'], languages: ['b', 'b'] }, 'test'),
+			() => validateRenderingDefaults({ 'ignored-directories': ['a'], languages: ['b', 'b'] }, 'test'),
 			/duplicate entries/,
 		);
 	});
@@ -94,20 +86,11 @@ describe('configuration', () => {
 		try {
 			await writeFile(path.join(tempDir, 'gutenberg.yaml'), 'source: docs\noutput: out\n');
 			assert.deepEqual(loadConfig(tempDir), { source: 'docs', output: 'out' });
-			assert.throws(
-				() => validateConfig({ source: 42 }, 'test'),
-				/"source" must be a non-empty string/,
-			);
+			assert.throws(() => validateConfig({ source: 42 }, 'test'), /"source" must be a non-empty string/);
 			assert.throws(() => validateConfig({ unknown: true }, 'test'), /unknown key/);
-			assert.throws(
-				() => validateConfig({ 'no-sandbox': 'yes' }, 'test'),
-				/"no-sandbox" must be a boolean/,
-			);
+			assert.throws(() => validateConfig({ 'no-sandbox': 'yes' }, 'test'), /"no-sandbox" must be a boolean/);
 			assert.equal(resolveDocumentOptions('/repo', { noSandbox: true }, {}).noSandbox, true);
-			assert.equal(
-				resolveDocumentOptions('/repo', { noSandbox: true }, { noSandbox: false }).noSandbox,
-				false,
-			);
+			assert.equal(resolveDocumentOptions('/repo', { noSandbox: true }, { noSandbox: false }).noSandbox, false);
 			assert.throws(() => loadConfig(tempDir, 'missing.yaml'), /Configuration file not found/);
 		} finally {
 			await rm(tempDir, { recursive: true, force: true });
@@ -117,9 +100,7 @@ describe('configuration', () => {
 
 describe('markdown discovery', () => {
 	test('lists Markdown files relative to the repository root', async () => {
-		assert.deepEqual(await listMarkdownFiles(moduleRoot, fixtureDir), [
-			'tests/fixtures/basic/sample.md',
-		]);
+		assert.deepEqual(await listMarkdownFiles(moduleRoot, fixtureDir), ['tests/fixtures/basic/sample.md']);
 	});
 
 	test('rejects a non-Markdown file target', async () => {
@@ -147,13 +128,7 @@ describe('markdown discovery', () => {
 describe('embedded fonts', () => {
 	test('embeds the vendored font families as local data URLs', () => {
 		const css = buildFontCss();
-		for (const family of [
-			'Literata',
-			'Plus Jakarta Sans',
-			'Cascadia Code',
-			'Noto Color Emoji',
-			'Euler',
-		]) {
+		for (const family of ['Literata', 'Plus Jakarta Sans', 'Cascadia Code', 'Noto Color Emoji', 'Euler']) {
 			assert.match(css, new RegExp(`font-family: '${family}'`));
 		}
 		assert.match(css, /url\(data:font\/woff2;base64,/);
@@ -183,13 +158,7 @@ describe('PDF rendering', () => {
 			assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
 			assert.ok(pdf.length > 10_000, `expected a non-trivial PDF, got ${pdf.length} bytes`);
 			const pdfText = pdf.toString('latin1');
-			for (const fontName of [
-				'Literata',
-				'PlusJakartaSans',
-				'CascadiaCode',
-				'NotoColorEmoji',
-				'Euler-Math',
-			]) {
+			for (const fontName of ['Literata', 'PlusJakartaSans', 'CascadiaCode', 'NotoColorEmoji', 'Euler-Math']) {
 				assert.ok(pdfText.includes(fontName), `expected PDF to embed ${fontName}`);
 			}
 			assert.match(logs.join('\n'), /Exported: .*sample\.pdf/);
