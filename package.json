@@ -3,19 +3,19 @@
 	"version": "0.1.0",
 	"private": true,
 	"type": "module",
-	"packageManager": "pnpm@12.21.0",
+	"packageManager": "bun@1.5.0",
 	"engines": {
-		"node": ">=24.0.0",
-		"pnpm": "12.21.0"
+		"node": ">=24.0.0"
 	},
+	"trustedDependencies": [],
 	"scripts": {
-		"lint": "pnpm run lint:format && pnpm run lint:types",
+		"lint": "bun run lint:format && bun run lint:types",
 		"lint:format": "prettier --check \"**/*.{js,json,md,mjs,mts,ts,yaml,yml}\"",
 		"lint:types": "tsc --noEmit",
 		"test": "node --import tsx --test-timeout=120000 --test-force-exit --test tests/*.test.mts",
 		"format": "prettier --write \"**/*.{js,json,md,mjs,mts,ts,yaml,yml}\"",
-		"docs:print": "tsx src/cli.mts",
-		"docs:list": "tsx src/cli.mts --list",
+		"docs:print": "node --import tsx src/cli.mts",
+		"docs:list": "node --import tsx src/cli.mts --list",
 		"browsers:install": "puppeteer browsers install chrome"
 	},
 	"dependencies": {

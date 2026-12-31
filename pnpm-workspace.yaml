@@ -1,6 +1,0 @@
-engineStrict: true
-ignoreScripts: true
-pmOnFail: error
-allowBuilds:
-  esbuild: false
-  puppeteer: false
