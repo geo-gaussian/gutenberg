@@ -126,7 +126,7 @@ export function loadRenderingDefaults(filePath = DEFAULT_RENDERING_DEFAULTS_PATH
 		parsed = parse(readFileSync(filePath, 'utf8'), { uniqueKeys: true });
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		throw new Error(`Invalid rendering defaults YAML in ${filePath}: ${message}`);
+		throw new Error(`Invalid rendering defaults YAML in ${filePath}: ${message}`, { cause: error });
 	}
 	return validateRenderingDefaults(parsed, filePath);
 }
@@ -146,7 +146,7 @@ export function loadConfig(rootDir: string, explicitConfigPath?: string): Gutenb
 		parsed = parse(readFileSync(configPath, 'utf8'), { uniqueKeys: true });
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		throw new Error(`Invalid configuration YAML in ${configPath}: ${message}`);
+		throw new Error(`Invalid configuration YAML in ${configPath}: ${message}`, { cause: error });
 	}
 	return validateConfig(parsed, configPath);
 }

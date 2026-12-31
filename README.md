@@ -124,6 +124,9 @@ bun run lint
 bun run test
 ```
 
+`bun run lint` runs the Bun formatter check, the built-in code linter and
+`bun check` for type checking.
+
 The test suite includes a smoke fixture that renders tables, KaTeX maths,
 Mermaid diagrams, pseudocode and highlighted code to a PDF, plus failure cases
 for invalid targets and missing assets.

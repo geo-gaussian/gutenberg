@@ -40,7 +40,7 @@ function loadTheme(themePath: string): LoadedTheme {
 		parsed = JSON.parse(rawTheme);
 	} catch (error) {
 		const message = error instanceof Error ? error.message : String(error);
-		throw new Error(`Invalid theme JSON in ${themePath}: ${message}`);
+		throw new Error(`Invalid theme JSON in ${themePath}: ${message}`, { cause: error });
 	}
 	if (!isRecord(parsed) || typeof parsed.name !== 'string') {
 		throw new Error(`Invalid theme in ${themePath}: expected an object with a string name.`);
