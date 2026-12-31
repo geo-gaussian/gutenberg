@@ -33,3 +33,9 @@ test('runs scripts without Node.js or tsx', () => {
 	assert.equal(metadata.devDependencies?.tsx, undefined);
 	assert.doesNotMatch(JSON.stringify(metadata.scripts), /\bnode\b|tsx/);
 });
+
+test('uses the Bun formatter instead of Prettier', () => {
+	assert.equal(metadata.devDependencies?.prettier, undefined);
+	assert.match(metadata.scripts?.['lint:format'] ?? '', /^bun fmt --check\b/);
+	assert.match(metadata.scripts?.format ?? '', /^bun fmt\b/);
+});
