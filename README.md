@@ -143,6 +143,13 @@ Gutenberg commit that defines it using `job.workflow_repository` and
 repository checkout step and replace the job-level `uses:` with the action
 step; both entry points share the same CLI implementation.
 
+## 🧑‍🏫 Agent Skills
+
+Gutenberg agent skills are deferred until a suitable teaching model is defined,
+following the shared
+[module conventions](https://github.com/geo-gaussian/.github/blob/main/MODULES.md#-agent-skills).
+No Gutenberg skills are published with this release.
+
 ## ✅ Checks
 
 ```sh
