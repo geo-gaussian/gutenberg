@@ -155,10 +155,12 @@ No Gutenberg skills are published with this release.
 ```sh
 bun run lint
 bun run test
+bun run test:coverage
 ```
 
 `bun run lint` runs the Bun formatter check, the built-in code linter and
-`bun check` for type checking.
+`bun check` for type checking. CI enforces 100% line and function coverage for
+owned behavioural code through `bun run test:coverage`.
 
 The test suite includes a smoke fixture that renders tables, KaTeX maths,
 Mermaid diagrams, pseudocode and highlighted code to a PDF, plus failure cases
