@@ -85,6 +85,10 @@
 	margin-bottom: 0.75em;
 }
 
+.markdown-body :is(p, li):has(code) {
+	text-align: left;
+}
+
 .markdown-body ul,
 .markdown-body ol {
 	padding-left: 1.5em;

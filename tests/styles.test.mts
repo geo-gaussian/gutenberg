@@ -110,15 +110,53 @@ describe('stylesheet bundling', () => {
 					clientWidth: document.documentElement.clientWidth,
 					scrollWidth: document.documentElement.scrollWidth,
 					tableWidth: Math.round(table?.getBoundingClientRect().width ?? 0),
-					tableFontSize: table ? getComputedStyle(table).fontSize : '',
-					codeFontSize: code ? getComputedStyle(code).fontSize : '',
+					tableFontSize: parseFloat(table ? getComputedStyle(table).fontSize : '0'),
+					codeFontSize: parseFloat(code ? getComputedStyle(code).fontSize : '0'),
 				};
 			});
 			assert.equal(dimensions.scrollWidth, dimensions.clientWidth);
 			assert.ok(dimensions.tableWidth > 0);
 			assert.ok(dimensions.tableWidth <= dimensions.clientWidth);
-			assert.equal(dimensions.tableFontSize, '16px');
-			assert.equal(dimensions.codeFontSize, '16px');
+			assert.ok(Math.abs(dimensions.tableFontSize - (10 * 96) / 72) < 0.01);
+			assert.equal(dimensions.codeFontSize, dimensions.tableFontSize);
+		} finally {
+			await browser.close();
+		}
+	});
+
+	test('left-aligns paragraphs with inline code while keeping prose justified', async () => {
+		const launchOptions = process.env.GUTENBERG_NO_SANDBOX === '1' ? { args: ['--no-sandbox'] } : {};
+		const { content: html } = await mdToPdf(
+			{ path: fileURLToPath(new URL('./fixtures/inline-code/paragraphs.md', import.meta.url)) },
+			{
+				dest: '/dev/null',
+				as_html: true,
+				stylesheet: [],
+				css: bundleStylesheet(DEFAULT_STYLESHEET_PATH),
+				body_class: ['markdown-body'],
+				launch_options: launchOptions,
+			},
+		);
+		const browser = await puppeteer.launch(launchOptions);
+		try {
+			const page = await browser.newPage();
+			await page.setContent(html);
+			const typography = await page.evaluate(() => {
+				const paragraphs = [...document.querySelectorAll('p')];
+				const plain = paragraphs.find((paragraph) => !paragraph.querySelector('code'));
+				const withCode = paragraphs.find((paragraph) => paragraph.querySelector('code'));
+				const code = withCode?.querySelector('code');
+				const codeStyle = code ? getComputedStyle(code) : undefined;
+				return {
+					plainAlign: plain ? getComputedStyle(plain).textAlign : '',
+					withCodeAlign: withCode ? getComputedStyle(withCode).textAlign : '',
+					codePaddingLeft: codeStyle ? parseFloat(codeStyle.paddingLeft) : 0,
+					codeFontSize: codeStyle ? parseFloat(codeStyle.fontSize) : 0,
+				};
+			});
+			assert.equal(typography.plainAlign, 'justify');
+			assert.equal(typography.withCodeAlign, 'left');
+			assert.ok(Math.abs(typography.codePaddingLeft - typography.codeFontSize * 0.2) < 0.01);
 		} finally {
 			await browser.close();
 		}
