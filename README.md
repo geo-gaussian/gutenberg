@@ -131,7 +131,7 @@ point:
 ```yaml
 jobs:
   documents:
-    uses: geo-gaussian/gutenberg/.github/workflows/print.yaml@v0.1.0
+    uses: geo-gaussian/gutenberg/.github/workflows/print.yaml@v0.2.0
     with:
       source: docs
       output: bin/docs
@@ -169,5 +169,5 @@ composite action manifest and exercises its command path; the full test suite
 includes the same checks.
 
 Spelling and terminology are checked in CI through the shared
-[Panini](https://github.com/geo-gaussian/panini) reusable workflow.
-Project-specific words and exceptions live in `cspell.config.yaml`.
+[Panini](https://github.com/geo-gaussian/panini) composite action.
+Project-specific words and exceptions live in `panini.yaml`.
