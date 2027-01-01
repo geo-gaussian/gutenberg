@@ -135,7 +135,7 @@ describe('configuration file errors', () => {
 			);
 
 			const invalidTheme = path.join(tempDir, 'invalid-theme-object.json');
-			await writeFile(invalidTheme, '{"colors": {}}');
+			await writeFile(invalidTheme, '{"setting": {}}');
 			await assert.rejects(
 				() =>
 					buildDocuments({
