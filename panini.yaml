@@ -1,0 +1,21 @@
+spell-overrides:
+  ignore-paths:
+    - panini.yaml
+  words:
+    - cascadia
+    - dotenv
+    - esbuild
+    - gensfleisch
+    - katex
+    - noto
+    - sass
+    - shiki
+    - vendored
+  ignore-patterns:
+    - '/Noto Color Emoji/g'
+    - '/actions\/upload-artifact/g'
+    - '/mermaid\.initialize/g'
+    - '/style\.color/g'
+    - '/lineNumberPunc/g'
+    - '/noto-color-emoji/g'
+    - '/cascadia-code/g'
