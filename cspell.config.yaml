@@ -14,6 +14,7 @@ words:
 # cspell:disable
 ignoreRegExpList:
   - '/Noto Color Emoji/g'
+  - '/actions\/upload-artifact/g'
 
 overrides:
   - filename:
