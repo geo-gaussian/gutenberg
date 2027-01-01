@@ -2,8 +2,19 @@
 .markdown-body table {
 	width: 100%;
 	border-collapse: collapse;
-	margin: 1em 0;
-	font-size: 14pt;
+	margin: 0;
+	font-size: 10pt;
+	line-height: 1.4;
+}
+
+.markdown-body table code {
+	font-size: inherit;
+}
+
+.markdown-body table,
+.markdown-body th,
+.markdown-body td {
+	overflow-wrap: anywhere;
 }
 
 .markdown-body th,
