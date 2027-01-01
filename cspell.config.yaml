@@ -24,7 +24,9 @@ overrides:
       - '/mermaid\.initialize/g'
       - '/style\.color/g'
       - '/lineNumberPunc/g'
-  - filename: src/fonts.mts
+  - filename:
+      - src/fonts.mts
+      - tests/fonts.test.mts
     ignoreRegExpList:
       - '/noto-color-emoji/g'
       - '/cascadia-code/g'

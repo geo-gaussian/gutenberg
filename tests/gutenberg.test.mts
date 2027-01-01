@@ -81,17 +81,72 @@ describe('configuration', () => {
 		);
 	});
 
+	test('rejects malformed configuration and rendering defaults', () => {
+		assert.throws(() => validateRenderingDefaults([], 'test'), /expected a mapping/);
+		assert.throws(() => validateRenderingDefaults({ 'ignored-directories': ['a'] }, 'test'), /missing key/);
+		assert.throws(
+			() => validateRenderingDefaults({ 'ignored-directories': ['a'], languages: [''] }, 'test'),
+			/non-empty string/,
+		);
+		assert.throws(() => validateConfig([], 'test'), /expected a mapping/);
+		assert.deepEqual(validateConfig({ 'no-sandbox': true }), { noSandbox: true });
+	});
+
 	test('loads optional config and rejects invalid values and missing explicit files', async () => {
 		const tempDir = await mkdtemp(path.join(os.tmpdir(), 'gutenberg-config-'));
 		try {
+			assert.deepEqual(loadConfig(tempDir), {});
 			await writeFile(path.join(tempDir, 'gutenberg.yaml'), 'source: docs\noutput: out\n');
 			assert.deepEqual(loadConfig(tempDir), { source: 'docs', output: 'out' });
+			await writeFile(path.join(tempDir, 'invalid.yaml'), 'source: [unclosed\n');
+			assert.throws(() => loadConfig(tempDir, 'invalid.yaml'), /Invalid configuration YAML/);
 			assert.throws(() => validateConfig({ source: 42 }, 'test'), /"source" must be a non-empty string/);
 			assert.throws(() => validateConfig({ unknown: true }, 'test'), /unknown key/);
 			assert.throws(() => validateConfig({ 'no-sandbox': 'yes' }, 'test'), /"no-sandbox" must be a boolean/);
 			assert.equal(resolveDocumentOptions('/repo', { noSandbox: true }, {}).noSandbox, true);
 			assert.equal(resolveDocumentOptions('/repo', { noSandbox: true }, { noSandbox: false }).noSandbox, false);
 			assert.throws(() => loadConfig(tempDir, 'missing.yaml'), /Configuration file not found/);
+		} finally {
+			await rm(tempDir, { recursive: true, force: true });
+		}
+	});
+});
+
+describe('configuration file errors', () => {
+	test('rejects invalid rendering defaults YAML and malformed themes', async () => {
+		const tempDir = await mkdtemp(path.join(os.tmpdir(), 'gutenberg-errors-'));
+		try {
+			const invalidDefaults = path.join(tempDir, 'defaults.yaml');
+			await writeFile(invalidDefaults, 'ignored-directories: [unclosed\n');
+			assert.throws(() => loadRenderingDefaults(invalidDefaults), /Invalid rendering defaults YAML/);
+
+			const invalidThemeJson = path.join(tempDir, 'invalid-theme.json');
+			await writeFile(invalidThemeJson, '{ bad json');
+			await assert.rejects(
+				() =>
+					buildDocuments({
+						rootDir: fixtureDir,
+						sourcePath: samplePath,
+						outputDir: path.join(tempDir, 'out-json'),
+						themePath: invalidThemeJson,
+						stylesheetPath: DEFAULT_STYLESHEET_PATH,
+					}),
+				/Invalid theme JSON/,
+			);
+
+			const invalidTheme = path.join(tempDir, 'invalid-theme-object.json');
+			await writeFile(invalidTheme, '{"setting": {}}');
+			await assert.rejects(
+				() =>
+					buildDocuments({
+						rootDir: fixtureDir,
+						sourcePath: samplePath,
+						outputDir: path.join(tempDir, 'out-object'),
+						themePath: invalidTheme,
+						stylesheetPath: DEFAULT_STYLESHEET_PATH,
+					}),
+				/Invalid theme/,
+			);
 		} finally {
 			await rm(tempDir, { recursive: true, force: true });
 		}
@@ -110,6 +165,13 @@ describe('markdown discovery', () => {
 		);
 	});
 
+	test('rejects source files outside the repository root', async () => {
+		await assert.rejects(
+			() => listMarkdownFiles(fixtureDir, path.join(moduleRoot, 'README.md')),
+			/Source file is outside the repository root/,
+		);
+	});
+
 	test('ignores directories listed in rendering defaults', async () => {
 		const tempDir = await mkdtemp(path.join(os.tmpdir(), 'gutenberg-discovery-'));
 		try {
@@ -118,7 +180,9 @@ describe('markdown discovery', () => {
 			await writeFile(path.join(tempDir, 'node_modules', 'skip.md'), '# Skip\n');
 			await mkdir(path.join(tempDir, 'bin'));
 			await writeFile(path.join(tempDir, 'bin', 'skip.md'), '# Skip\n');
-			assert.deepEqual(await listMarkdownFiles(tempDir, tempDir), ['keep.md']);
+			await mkdir(path.join(tempDir, 'nested'));
+			await writeFile(path.join(tempDir, 'nested', 'keep.md'), '# Nested\n');
+			assert.deepEqual(await listMarkdownFiles(tempDir, tempDir), ['keep.md', 'nested/keep.md']);
 		} finally {
 			await rm(tempDir, { recursive: true, force: true });
 		}
