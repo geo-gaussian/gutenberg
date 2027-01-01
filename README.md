@@ -93,9 +93,40 @@ Markdown discovery ignores the directories listed under `ignored-directories`
 in [`config/rendering-defaults.yaml`](./config/rendering-defaults.yaml), and
 highlighting uses the `languages` list from the same file.
 
-## 🎛️ Workflow Entry Point
+## 🎬 Composite Action
 
-Consumers call the reusable workflow from a job in their own workflow:
+The step-level composite action is the preferred CI entry point. Check out the
+consumer repository first, then call the action in an existing job:
+
+```yaml
+steps:
+  - uses: actions/checkout@v7
+  - uses: geo-gaussian/gutenberg/actions/print@v0.2.0
+    with:
+      source: docs
+      output: bin/docs
+```
+
+Supported inputs are `source`, `output`, `theme`, `stylesheet`, and
+`artefact-name`; the defaults match the reusable workflow. The action outputs
+`artefact-name`, sets up Bun, installs Gutenberg's pinned dependencies and
+browser from the action release, and uploads generated PDFs as an artefact
+through `actions/upload-artifact` (`error` when no files are found). It does
+not require a separate Gutenberg checkout. Pin an exact release tag in the
+`uses:` reference.
+
+Generated PDFs are not committed to the consumer repository. Committing PDFs is
+an explicit opt-in: set `output` to a tracked directory and commit the
+generated files yourself; the action and workflow never commit.
+The action runs Chrome with `--no-sandbox`, matching the workflow, because
+GitHub-hosted Ubuntu runners restrict unprivileged user namespaces; local CLI
+runs keep the Chrome sandbox enabled unless `--no-sandbox` or `no-sandbox: true`
+is configured.
+
+## 🎛️ Reusable Workflow Compatibility
+
+The reusable workflow remains available as a job-level compatibility entry
+point:
 
 ```yaml
 jobs:
@@ -106,18 +137,11 @@ jobs:
       output: bin/docs
 ```
 
-Supported inputs are `source`, `output`, `theme`, `stylesheet`, and
-`artefact-name`. Generated PDFs are uploaded as a workflow artefact
-(`documents` by default) and are not committed to the consumer repository.
-Committing PDFs is an explicit opt-in: set `output` to a tracked directory and
-commit the generated files yourself; the workflow never commits.
-
-Pin an exact release tag in the `uses:` reference. The workflow checks out the
-same Gutenberg commit that defines it using `job.workflow_repository` and
-`job.workflow_sha`, so no separate module reference input is needed.
-The workflow runs Chrome with `--no-sandbox` because GitHub-hosted Ubuntu
-runners restrict unprivileged user namespaces; local CLI runs keep the Chrome
-sandbox enabled unless `--no-sandbox` or `no-sandbox: true` is configured.
+It accepts the same inputs, uploads the same PDF artefact and checks out the
+Gutenberg commit that defines it using `job.workflow_repository` and
+`job.workflow_sha`. Consumers migrating to the step-level action should add a
+repository checkout step and replace the job-level `uses:` with the action
+step; both entry points share the same CLI implementation.
 
 ## ✅ Checks
 
@@ -131,7 +155,9 @@ bun run test
 
 The test suite includes a smoke fixture that renders tables, KaTeX maths,
 Mermaid diagrams, pseudocode and highlighted code to a PDF, plus failure cases
-for invalid targets and missing assets.
+for invalid targets and missing assets. `bun run validate:actions` validates the
+composite action manifest and exercises its command path; the full test suite
+includes the same checks.
 
 Spelling and terminology are checked in CI through the shared
 [Panini](https://github.com/geo-gaussian/panini) reusable workflow.

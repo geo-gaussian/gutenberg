@@ -1,0 +1,61 @@
+name: Print documents with Gutenberg
+description: Render Markdown documents to PDF artefacts with the shared geo-gaussian Gutenberg toolchain.
+
+inputs:
+  source:
+    description: Markdown file or directory to render, relative to the repository root.
+    required: false
+    default: '.'
+  output:
+    description: Directory for generated PDFs, relative to the repository root.
+    required: false
+    default: 'bin/docs'
+  theme:
+    description: Optional path to a custom Shiki theme JSON file, relative to the repository root.
+    required: false
+    default: ''
+  stylesheet:
+    description: Optional path to a custom CSS stylesheet, relative to the repository root.
+    required: false
+    default: ''
+  artefact-name:
+    description: Name of the uploaded PDF artefact.
+    required: false
+    default: 'documents'
+
+outputs:
+  artefact-name:
+    description: Name of the uploaded PDF artefact.
+    value: ${{ inputs.artefact-name }}
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Bun
+      uses: oven-sh/setup-bun@v2
+      with:
+        bun-version: '1.5.0'
+    - name: Install Gutenberg dependencies
+      shell: sh
+      working-directory: ${{ github.action_path }}/../..
+      run: bun install --frozen-lockfile
+    - name: Install browser
+      shell: sh
+      working-directory: ${{ github.action_path }}/../..
+      run: bun run browsers:install
+    - name: Build documents
+      shell: sh
+      working-directory: ${{ github.workspace }}
+      env:
+        GUTENBERG_MODULE_ROOT: ${{ github.action_path }}/../..
+        GUTENBERG_SOURCE: ${{ inputs.source }}
+        GUTENBERG_OUTPUT: ${{ inputs.output }}
+        GUTENBERG_THEME: ${{ inputs.theme }}
+        GUTENBERG_STYLESHEET: ${{ inputs.stylesheet }}
+      run: sh "$GUTENBERG_MODULE_ROOT/scripts/print-action.sh"
+    - name: Upload PDFs
+      uses: actions/upload-artifact@v7
+      with:
+        name: ${{ inputs.artefact-name }}
+        path: ${{ inputs.output }}
+        if-no-files-found: error
