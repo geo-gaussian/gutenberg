@@ -103,14 +103,22 @@ describe('stylesheet bundling', () => {
 			const page = await browser.newPage();
 			await page.setViewport({ width: PRINTABLE_CONTENT_WIDTH, height: 800 });
 			await page.setContent(html);
-			const dimensions = await page.evaluate(() => ({
-				clientWidth: document.documentElement.clientWidth,
-				scrollWidth: document.documentElement.scrollWidth,
-				tableWidth: Math.round(document.querySelector('table')?.getBoundingClientRect().width ?? 0),
-			}));
+			const dimensions = await page.evaluate(() => {
+				const table = document.querySelector('table');
+				const code = table?.querySelector('code');
+				return {
+					clientWidth: document.documentElement.clientWidth,
+					scrollWidth: document.documentElement.scrollWidth,
+					tableWidth: Math.round(table?.getBoundingClientRect().width ?? 0),
+					tableFontSize: table ? getComputedStyle(table).fontSize : '',
+					codeFontSize: code ? getComputedStyle(code).fontSize : '',
+				};
+			});
 			assert.equal(dimensions.scrollWidth, dimensions.clientWidth);
 			assert.ok(dimensions.tableWidth > 0);
 			assert.ok(dimensions.tableWidth <= dimensions.clientWidth);
+			assert.equal(dimensions.tableFontSize, '16px');
+			assert.equal(dimensions.codeFontSize, '16px');
 		} finally {
 			await browser.close();
 		}
