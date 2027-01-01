@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, test } from 'bun:test';
+import { mdToPdf } from 'md-to-pdf';
 import puppeteer from 'puppeteer';
 import { DEFAULT_STYLESHEET_PATH } from '../src/assets.mjs';
 import { bundleStylesheet } from '../src/styles.mjs';
@@ -83,22 +85,24 @@ describe('stylesheet bundling', () => {
 		}
 	});
 
-	test('keeps wide tables within the printable content width', async () => {
-		const table = await readFile(new URL('./fixtures/wide-table/table.html', import.meta.url), 'utf8');
-		const browser = await puppeteer.launch(process.env.GUTENBERG_NO_SANDBOX === '1' ? { args: ['--no-sandbox'] } : {});
+	test('keeps wide Markdown tables within the printable content width', async () => {
+		const launchOptions = process.env.GUTENBERG_NO_SANDBOX === '1' ? { args: ['--no-sandbox'] } : {};
+		const { content: html } = await mdToPdf(
+			{ path: fileURLToPath(new URL('./fixtures/wide-table/table.md', import.meta.url)) },
+			{
+				dest: '/dev/null',
+				as_html: true,
+				stylesheet: [],
+				css: bundleStylesheet(DEFAULT_STYLESHEET_PATH),
+				body_class: ['markdown-body'],
+				launch_options: launchOptions,
+			},
+		);
+		const browser = await puppeteer.launch(launchOptions);
 		try {
 			const page = await browser.newPage();
 			await page.setViewport({ width: PRINTABLE_CONTENT_WIDTH, height: 800 });
-			const stylesheet = bundleStylesheet(DEFAULT_STYLESHEET_PATH);
-			await page.setContent(
-				[
-					'<!doctype html><html><head><style>',
-					stylesheet,
-					'</style></head><body class="markdown-body">',
-					table,
-					'</body></html>',
-				].join(''),
-			);
+			await page.setContent(html);
 			const dimensions = await page.evaluate(() => ({
 				clientWidth: document.documentElement.clientWidth,
 				scrollWidth: document.documentElement.scrollWidth,
